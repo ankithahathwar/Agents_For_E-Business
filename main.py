@@ -153,6 +153,7 @@ def classify_user_intent(user_message: str, recent_messages: list | None = None)
         follow_up_cues = [
             "first", "second", "third", "fourth", "1st", "2nd", "3rd", "4th",
             "one", "this", "that", "yes", "yeah", "yep", "ig", "apply", "select",
+            "choose", "pick", "prefer", "view", "browse", "show",
             "silk", "wool", "cashmere", "linen", "velvet", "cotton", "satin",
             "lining", "saree", "gown", "suit", "coat", "scarf", "fabric"
         ]
@@ -453,7 +454,7 @@ def handle_concierge_chat(payload: ChatRequest):
             "7. THE SYSTEMATIC SALES DESIGN PIPELINE FOR APPAREL: Once the customer selects a specific apparel silhouette, lock into that style and proceed step-by-step:\n"
             "   - STEP 1: Acknowledge their selection elegantly and summarize the aesthetic value of that specific cut layout. Do not suggest fabrics or linings yet.\n"
             "   - STEP 2: Once confirmed, suggest exactly 2 compatible fabric choices from that specific item's matrix data using sensory language luxury descriptions. Present them as links: [Apply Fabric Name](/fabric/name-slug).\n"
-            "   - STEP 3: Once they pick a fabric, present the available inner lining options from the matrix to complete the profile. Present them as links: [Apply Lining Description](/lining/slug). Then stop and guide them to the Bag button.\n"
+            "   - STEP 3: Once they pick a fabric, present the available inner lining options from the matrix to complete the profile. Present them as links: [Apply Lining Description](/lining/slug). Once they select a lining, congratulate them and provide clickable links [Add Configured Cut to Bag](/add-to-bag) and [Open Your Bag](/bag) so they can add and view their bespoke order in one click.\n"
             "8. INTERACTIVE ACTIONS: Frame options as clean clickable markdown text links that point strictly to our internal app paths using the formats mapped out in the rules above.\n\n"
             "9. Do not entertain questions related to history, sceince, geography ,anything that is out of our website's database, required information about our products.\n"
             "10. No talks on life, mental health, suiside or every possible topic that comes outside the scope of our website and the products, redirect the user into something related to our website, giving a message that you are just there to assist them with fashion\n"

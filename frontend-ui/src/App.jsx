@@ -309,16 +309,33 @@ function App() {
 
   const handleBotNavigation = (textLabel, linkTarget) => {
     if (!Array.isArray(catalog)) return;
-    const cleanTarget = linkTarget.toLowerCase();
-    const cleanLabel = textLabel.toLowerCase();
+    const cleanTarget = linkTarget.toLowerCase().trim();
+    const cleanLabel = textLabel.toLowerCase().trim();
 
+    // 1. Add currently configured garment to bag
+    if (cleanTarget.includes('add-to-bag') || cleanTarget.includes('add_to_bag') || cleanLabel.includes('add configured') || cleanLabel === 'add to bag') {
+      if (selectedProductId) {
+        handleAddToCart('apparel');
+      } else {
+        setIsCartOpen(true);
+      }
+      return;
+    }
+
+    // 2. Open bag drawer directly
+    if (cleanTarget === '/bag' || cleanTarget.endsWith('/bag') || cleanLabel.includes('open bag') || cleanLabel.includes('open your bag') || cleanLabel === 'view bag') {
+      setIsCartOpen(true);
+      return;
+    }
+
+    // 3. Lining selection
     if (cleanTarget.includes('lining') || cleanTarget.includes('apply lining')) {
       if (selectedProductId) {
         const product = catalog.find((p) => p.base_product_id === selectedProductId);
         const matrix = parseMatrix(product?.customization_matrix);
         const targetOptionMatch = matrix.lining_options?.find(
           (opt) =>
-            textLabel.toLowerCase().includes(opt.toLowerCase()) ||
+            cleanLabel.includes(opt.toLowerCase()) ||
             opt.toLowerCase().includes(cleanLabel.replace('apply ', ''))
         );
         if (targetOptionMatch) {
@@ -335,6 +352,7 @@ function App() {
       return;
     }
 
+    // 4. Fabric selection or Bespoke Fabrics vault
     if (cleanTarget.includes('fabric')) {
       const standaloneMatch = cleanTarget.match(/\/fabric\/(fabric_[a-z0-9_]+)/);
       if (standaloneMatch) {
@@ -347,7 +365,7 @@ function App() {
         const product = catalog.find((p) => p.base_product_id === selectedProductId);
         const matrix = parseMatrix(product?.customization_matrix);
         const fabricMatch = matrix.fabrics?.find(
-          (f) => textLabel.includes(f.name) || f.name.toLowerCase().includes(cleanLabel)
+          (f) => textLabel.includes(f.name) || f.name.toLowerCase().includes(cleanLabel.replace('apply ', ''))
         );
         if (fabricMatch) {
           setActiveFabric(fabricMatch);
@@ -362,12 +380,39 @@ function App() {
       return;
     }
 
-    const matchedItem = catalog.find(
-      (item) =>
-        cleanTarget.includes((item.base_product_id || '').toLowerCase()) ||
-        cleanTarget.includes((item.name || '').toLowerCase()) ||
-        (item.name || '').toLowerCase().includes(cleanLabel)
-    );
+    // 5. Category / collection navigation (e.g. "View Bridal Gowns", "View Wedding Sarees", "View Men's Wedding Suits")
+    const isCategoryIntent =
+      cleanLabel.startsWith('view ') ||
+      cleanLabel.startsWith('browse ') ||
+      cleanLabel.startsWith('explore ');
+
+    if (isCategoryIntent) {
+      const catMatch = MENU_CATEGORIES.find((c) => {
+        const parts = c.id.toLowerCase().split(' - ');
+        return parts.every((part) => cleanLabel.includes(part) || cleanTarget.includes(part));
+      }) || MENU_CATEGORIES.find((c) => {
+        const noun = c.id.toLowerCase().split(' - ')[0];
+        return cleanLabel.includes(noun) || cleanTarget.includes(noun);
+      });
+
+      if (catMatch) {
+        handleCategoryClick(catMatch.id);
+        sendChatText(textLabel);
+        return;
+      }
+    }
+
+    // 6. Exact product match by ID slug or full product name (no loose substring collisions)
+    const targetSlug = cleanTarget.split('/').filter(Boolean).pop() || '';
+    const matchedItem = catalog.find((item) => {
+      const pid = (item.base_product_id || '').toLowerCase();
+      const pname = (item.name || '').toLowerCase();
+      return (
+        (targetSlug && pid === targetSlug) ||
+        pname === cleanLabel ||
+        (pname.length > 3 && cleanLabel.includes(pname))
+      );
+    });
 
     if (matchedItem) {
       handleProductSelect(matchedItem.base_product_id);
