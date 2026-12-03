@@ -1060,13 +1060,15 @@ function App() {
                     >
                       Explore Dress Rooms
                     </button>
-                    <button
-                      type="button"
-                      className="hero-ghost-btn"
-                      onClick={() => setIsChatOpen(true)}
-                    >
-                      Consult Marco
-                    </button>
+                    {!isChatOpen && (
+                      <button
+                        type="button"
+                        className="hero-ghost-btn"
+                        onClick={() => setIsChatOpen(true)}
+                      >
+                        Consult Marco
+                      </button>
+                    )}
                   </div>
                 </div>
 
