@@ -157,7 +157,7 @@ def classify_user_intent(user_message: str) -> str:
     
     try:
         response = groq_client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model="qwen/qwen3.8-27b",
             messages=[
                 {"role": "system", "content": router_instruction},
                 {"role": "user", "content": user_message}
@@ -409,7 +409,7 @@ def handle_concierge_chat(payload: ChatRequest):
         
         # pyrefly: ignore [no-matching-overload]
         groq_response = groq_client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model="qwen/qwen3.8-27b",
             messages=groq_messages,
             temperature=0.0
         )

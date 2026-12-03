@@ -1,48 +1,225 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import './App.css';
 
 // =====================================================================
-// 🌐 GLOBAL FULL-STACK ROUTING CONFIGURATION
+// GLOBAL FULL-STACK ROUTING CONFIGURATION
 // =====================================================================
-// STEP 1: Paste your live Render URL here (Make sure there is NO trailing slash at the end!)
-// By default, the Docker compose file will inject http://127.0.0.1:8000 here at build time.
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
+const HERO_IMAGE =
+  "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=85&w=1600";
+
+const COLLECTION_SHOWCASE = [
+  {
+    id: 'Gowns',
+    label: 'Gowns',
+    tagline: 'Evening & Bridal Couture',
+    image: '/collections/gowns.jpg'
+  },
+  {
+    id: 'Sarees',
+    label: 'Sarees',
+    tagline: 'Heritage Silk & Drapes',
+    image: '/collections/sarees.jpg'
+  },
+  {
+    id: 'Suits - Men',
+    label: 'Suits · Men',
+    tagline: 'Bespoke Tailored Cuts',
+    image: '/collections/suits-men.jpg'
+  },
+  {
+    id: 'Suits - Women',
+    label: 'Suits · Women',
+    tagline: 'Structured Power Silhouettes',
+    image: '/collections/suits-women.jpg'
+  },
+  {
+    id: 'Coats - Men',
+    label: 'Coats · Men',
+    tagline: 'Architectural Outerwear',
+    image: '/collections/coats-men.jpg'
+  },
+  {
+    id: 'Coats - Women',
+    label: 'Coats · Women',
+    tagline: 'Draped Cashmere & Wool',
+    image: '/collections/coats-women.jpg'
+  },
+  {
+    id: 'Scarfs - Men',
+    label: 'Scarfs · Men',
+    tagline: 'Fine Woven Accents',
+    image: '/collections/scarfs-men.jpg'
+  },
+  {
+    id: 'Scarfs - Women',
+    label: 'Scarfs · Women',
+    tagline: 'Silk & Pashmina Wraps',
+    image: '/collections/scarfs-women.jpg'
+  },
+  {
+    id: 'Bespoke Fabrics',
+    label: 'Bespoke Fabrics',
+    tagline: 'Raw Yardage by the Meter',
+    image: '/collections/fabrics.jpg'
+  }
+];
+
+const AGENT_QUICK_PROMPTS = [
+  'Evening Gowns',
+  'Silk Sarees',
+  "Men's Suits",
+  'Cashmere'
+];
+
+function BoutiqueEmblem({ className = '' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 40 40"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Stylized couture hanger & flowing silk ribbon */}
+      <path d="M20 7c-2 0-3.2 1.3-3.2 2.8 0 1.4 1 2.2 2.4 2.9l.8.4v2.4" />
+      <path d="M20 15.5L6.5 24.8c-1.1.7-.6 2.4.7 2.4h25.6c1.3 0 1.8-1.7.7-2.4L20 15.5z" />
+      <path d="M13 31.5c2.2-1.4 4.6-1.4 7 0 2.4 1.4 4.8 1.4 7 0" opacity="0.65" />
+    </svg>
+  );
+}
+
+const MENU_CATEGORIES = [
+  { id: 'Gowns', label: 'Gowns' },
+  { id: 'Sarees', label: 'Sarees' },
+  { id: 'Suits - Men', label: 'Suits · Men' },
+  { id: 'Suits - Women', label: 'Suits · Women' },
+  { id: 'Coats - Men', label: 'Coats · Men' },
+  { id: 'Coats - Women', label: 'Coats · Women' },
+  { id: 'Scarfs - Men', label: 'Scarfs · Men' },
+  { id: 'Scarfs - Women', label: 'Scarfs · Women' },
+  { id: 'Bespoke Fabrics', label: 'Bespoke Fabrics' },
+  { id: 'All', label: 'All Pieces' }
+];
+
 function App() {
-  // Website Core States
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('ab_theme') || 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  // Multi-page / view state: 'atelier' | 'lookbook' | 'craft'
+  const [activePage, setActivePage] = useState('atelier');
+
+  // Collection & Product states — null means no full catalog dump on load
   const [catalog, setCatalog] = useState([]);
-  const [filteredCategory, setFilteredCategory] = useState('All');
+  const [filteredCategory, setFilteredCategory] = useState(null);
   const [selectedProductId, setSelectedProductId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isCatalogLoading, setIsCatalogLoading] = useState(true);
 
-  // Customization Configuration States for Active View
+  // Customization Configuration States
   const [activeFabric, setActiveFabric] = useState(null);
   const [activeLining, setActiveLining] = useState(null);
   const [highlightedFabricId, setHighlightedFabricId] = useState(null);
 
-  // Advanced Cart State Engine
+  // Cart & Notification States
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [backendError, setBackendError] = useState(null);
+  const [toast, setToast] = useState(null);
 
-  // Chatbot Connection States
+  // Floating Marco Stylist States
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isPromptDismissed, setIsPromptDismissed] = useState(false);
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const [messages, setMessages] = useState([
-    { role: 'assistant', content: "Welcome back to the showroom floor. I am Marco, your personal stylist. Let's begin systematically. What category of attire or look are we designing today?" }
+    {
+      role: 'assistant',
+      content:
+        "Welcome to Agent Boutique. I am Marco, your personal stylist. Tell me the occasion or silhouette you have in mind, and we will curate it together."
+    }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId] = useState(() => 'session_' + Math.random().toString(36).substring(2, 11));
 
   const chatEndRef = useRef(null);
+  const searchInputRef = useRef(null);
+  const roomsRef = useRef(null);
+  const lastScrollY = useRef(0);
 
-  // Fetch all 160 items from your Postgres database server with safety wrappers
+  // Auto-hide header gently when scrolling down, reappear when scrolling up
+  useEffect(() => {
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY < 60) {
+        setIsHeaderVisible(true);
+      } else if (currentY > lastScrollY.current + 8) {
+        setIsHeaderVisible(false);
+      } else if (currentY < lastScrollY.current - 8) {
+        setIsHeaderVisible(true);
+      }
+      lastScrollY.current = currentY;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Slow, graceful scroll-reveal for sections & cards
+  useEffect(() => {
+    const elements = document.querySelectorAll('.reveal-up');
+    if (!elements.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [activePage, filteredCategory, selectedProductId, catalog.length]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('ab_theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (isSearchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [isSearchOpen]);
+
+  const showToast = (message, tone = 'success') => {
+    setToast({ message, tone });
+    setTimeout(() => setToast(null), 4000);
+  };
+
   useEffect(() => {
     fetch(`${API_BASE}/api/products`)
-      .then(res => {
+      .then((res) => {
         if (!res.ok) throw new Error(`HTTP Error Status: ${res.status}`);
         return res.json();
       })
-      .then(data => {
+      .then((data) => {
         if (Array.isArray(data)) {
           setCatalog(data);
           setBackendError(null);
@@ -50,60 +227,75 @@ function App() {
           setBackendError("Database returned an invalid layout map structure.");
         }
       })
-      .catch(err => {
+      .catch((err) => {
         console.error("Database sync disruption:", err);
-        // SMART ERROR DYNAMICS: Checks if you are running live or local to deliver the right hint
         if (API_BASE.includes("localhost") || API_BASE.includes("127.0.0.1")) {
-          setBackendError("Cannot connect to your local FastAPI server. Make sure 'uvicorn main:app --reload' is running on port 8000.");
+          setBackendError(
+            "Cannot connect to your local FastAPI server. Make sure 'uvicorn main:app --reload' is running on port 8000."
+          );
         } else {
-          setBackendError("Connecting to cloud server... Render's free tier spins down after inactivity. Please wait 40-60 seconds for the server to wake up from its cold start, then click retry below!");
+          setBackendError(
+            "Connecting to cloud server... Render's free tier spins down after inactivity. Please wait 40-60 seconds for the server to wake up, then click retry."
+          );
         }
-      });
+      })
+      .finally(() => setIsCatalogLoading(false));
   }, []);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    if (isChatOpen) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isChatOpen]);
 
-  // Sync default options when a customer swaps active product cards
-  const handleProductSelect = (productId) => {
-    const product = catalog.find(p => p.base_product_id === productId);
-    if (product) {
-      const matrix = parseMatrix(product.customization_matrix);
-      setSelectedProductId(productId);
-      setActiveFabric(matrix.fabrics?.[0] || null);
-      setActiveLining(matrix.lining_options?.[0] || "Standard Unlined Layout");
+  const parseMatrix = (matrixData) => {
+    if (!matrixData) return { fabrics: [], buttons: [], lining_options: [] };
+    try {
+      return typeof matrixData === 'string' ? JSON.parse(matrixData) : matrixData;
+    } catch {
+      return { fabrics: [], buttons: [], lining_options: [] };
     }
   };
 
-  // SMART ROUTE INTERCEPTOR: Automatically maps bot commands to active UI actions
+  const handleProductSelect = (productId) => {
+    const product = catalog.find((p) => p.base_product_id === productId);
+    if (product) {
+      const matrix = parseMatrix(product.customization_matrix);
+      setSelectedProductId(productId);
+      setFilteredCategory(product.category);
+      setActiveFabric(matrix.fabrics?.[0] || null);
+      setActiveLining(matrix.lining_options?.[0] || "Standard Unlined Layout");
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleBotNavigation = (textLabel, linkTarget) => {
     if (!Array.isArray(catalog)) return;
     const cleanTarget = linkTarget.toLowerCase();
     const cleanLabel = textLabel.toLowerCase();
 
-    // Context Action A: Fixed lining selection intercept link router mapping rule match loop!
     if (cleanTarget.includes('lining') || cleanTarget.includes('apply lining')) {
       if (selectedProductId) {
-        const product = catalog.find(p => p.base_product_id === selectedProductId);
+        const product = catalog.find((p) => p.base_product_id === selectedProductId);
         const matrix = parseMatrix(product?.customization_matrix);
-
-        const targetOptionMatch = matrix.lining_options?.find(opt =>
-          textLabel.toLowerCase().includes(opt.toLowerCase()) ||
-          opt.toLowerCase().includes(cleanLabel.replace('apply ', ''))
+        const targetOptionMatch = matrix.lining_options?.find(
+          (opt) =>
+            textLabel.toLowerCase().includes(opt.toLowerCase()) ||
+            opt.toLowerCase().includes(cleanLabel.replace('apply ', ''))
         );
         if (targetOptionMatch) {
           setActiveLining(targetOptionMatch);
+          showToast(`Lining set to ${targetOptionMatch}`);
           return;
         }
       }
-      setActiveLining(textLabel.replace(/Apply\s+/i, ''));
+      const fallbackLining = textLabel.replace(/Apply\s+/i, '');
+      setActiveLining(fallbackLining);
+      showToast(`Lining set to ${fallbackLining}`);
       return;
     }
 
-    // Context Action B: Intercept fabric navigation commands
     if (cleanTarget.includes('fabric')) {
-      // Detect standalone fabric product deep-link e.g. /fabric/fabric_mongolian_cashmere
       const standaloneMatch = cleanTarget.match(/\/fabric\/(fabric_[a-z0-9_]+)/);
       if (standaloneMatch) {
         setFilteredCategory('Bespoke Fabrics');
@@ -111,25 +303,29 @@ function App() {
         setSelectedProductId(null);
         return;
       }
-      // Apply fabric option to the currently selected garment
       if (selectedProductId) {
-        const product = catalog.find(p => p.base_product_id === selectedProductId);
+        const product = catalog.find((p) => p.base_product_id === selectedProductId);
         const matrix = parseMatrix(product?.customization_matrix);
-        const fabricMatch = matrix.fabrics?.find(f => textLabel.includes(f.name) || f.name.toLowerCase().includes(cleanLabel));
-        if (fabricMatch) { setActiveFabric(fabricMatch); return; }
+        const fabricMatch = matrix.fabrics?.find(
+          (f) => textLabel.includes(f.name) || f.name.toLowerCase().includes(cleanLabel)
+        );
+        if (fabricMatch) {
+          setActiveFabric(fabricMatch);
+          showToast(`Fabric set to ${fabricMatch.name}`);
+          return;
+        }
       }
-      // Default: go to fabric vault without a specific highlight
       setFilteredCategory('Bespoke Fabrics');
       setHighlightedFabricId(null);
       setSelectedProductId(null);
       return;
     }
 
-    // Context Action C: Intercept standard garment navigation paths
-    const matchedItem = catalog.find(item =>
-      cleanTarget.includes((item.base_product_id || '').toLowerCase()) ||
-      cleanTarget.includes((item.name || '').toLowerCase()) ||
-      (item.name || '').toLowerCase().includes(cleanLabel)
+    const matchedItem = catalog.find(
+      (item) =>
+        cleanTarget.includes((item.base_product_id || '').toLowerCase()) ||
+        cleanTarget.includes((item.name || '').toLowerCase()) ||
+        (item.name || '').toLowerCase().includes(cleanLabel)
     );
 
     if (matchedItem) {
@@ -137,10 +333,8 @@ function App() {
     }
   };
 
-  // TEXT SCRUBBER CLEANER: Completely strips raw asterisks out of text nodes while drawing clean link inputs
   const formatAndParseChatText = (text) => {
-    let scrubbedText = text.replace(/\*\*/g, '').replace(/\*/g, '•');
-
+    const scrubbedText = text.replace(/\*\*/g, '').replace(/\*/g, '•');
     const regex = /\[([^\]]+)\]\(([^)]+)\)/g;
     const parts = [];
     let lastIndex = 0;
@@ -153,7 +347,12 @@ function App() {
       const label = match[1];
       const link = match[2];
       parts.push(
-        <button key={match.index} onClick={() => handleBotNavigation(label, link)} className="showroom-inline-link">
+        <button
+          key={match.index}
+          type="button"
+          onClick={() => handleBotNavigation(label, link)}
+          className="showroom-inline-link"
+        >
           {label}
         </button>
       );
@@ -165,50 +364,65 @@ function App() {
     return parts.length > 0 ? parts : scrubbedText;
   };
 
-  // UNBROKEN MESSAGING ACTION HANDLER WITH CENTRAL API STATE BASE
-  const handleSendMessage = async (e) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
+  const sendChatText = async (textToSend) => {
+    const trimmed = textToSend.trim();
+    if (!trimmed || isLoading) return;
 
-    const userText = input;
-    setInput('');
-    setMessages((prev) => [...prev, { role: 'user', content: userText }]);
+    setMessages((prev) => [...prev, { role: 'user', content: trimmed }]);
     setIsLoading(true);
 
     try {
       const response = await fetch(`${API_BASE}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_message: userText, session_id: sessionId })
+        body: JSON.stringify({ user_message: trimmed, session_id: sessionId })
       });
       const data = await response.json();
       setMessages((prev) => [...prev, { role: 'assistant', content: data.reply }]);
-    } catch (error) {
-      setMessages((prev) => [...prev, { role: 'assistant', content: "Server interaction break. Re-verify backend pipeline deployment status!" }]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: "Server interaction break. Please verify the backend pipeline is running."
+        }
+      ]);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // DYNAMIC TRANSACTION ENGINE: Handles nested garment configurations vs standalone fabric lengths
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    if (!input.trim() || isLoading) return;
+    const userText = input;
+    setInput('');
+    await sendChatText(userText);
+  };
+
   const handleAddToCart = (type, fabricData = null, customLength = 3) => {
     if (type === 'apparel') {
-      const product = catalog.find(p => p.base_product_id === selectedProductId);
+      const product = catalog.find((p) => p.base_product_id === selectedProductId);
       if (!product) return;
 
-      setCart(prevCart => {
-        const existingIndex = prevCart.findIndex(item =>
-          item.id === product.base_product_id &&
-          item.fabric?.name === activeFabric?.name &&
-          item.lining === activeLining
+      setCart((prevCart) => {
+        const existingIndex = prevCart.findIndex(
+          (item) =>
+            item.id === product.base_product_id &&
+            item.fabric?.name === activeFabric?.name &&
+            item.lining === activeLining
         );
-
         if (existingIndex > -1) {
           const updated = [...prevCart];
-          updated[existingIndex].quantity += 1;
+          updated[existingIndex] = {
+            ...updated[existingIndex],
+            quantity: updated[existingIndex].quantity + 1
+          };
           return updated;
-        } else {
-          return [...prevCart, {
+        }
+        return [
+          ...prevCart,
+          {
             type: 'apparel',
             id: product.base_product_id,
             name: product.name,
@@ -217,32 +431,43 @@ function App() {
             lining: activeLining,
             quantity: 1,
             price: "$1,499"
-          }];
-        }
+          }
+        ];
       });
+      showToast(`${product.name} added to your bag`);
     } else if (type === 'fabric_only' && fabricData) {
-      setCart(prevCart => {
-        const existingIndex = prevCart.findIndex(item => item.type === 'fabric_only' && item.name === fabricData.name && item.length === customLength);
+      setCart((prevCart) => {
+        const existingIndex = prevCart.findIndex(
+          (item) =>
+            item.type === 'fabric_only' &&
+            item.name === fabricData.name &&
+            item.length === customLength
+        );
         if (existingIndex > -1) {
           const updated = [...prevCart];
-          updated[existingIndex].quantity += 1;
+          updated[existingIndex] = {
+            ...updated[existingIndex],
+            quantity: updated[existingIndex].quantity + 1
+          };
           return updated;
-        } else {
-          return [...prevCart, {
+        }
+        return [
+          ...prevCart,
+          {
             type: 'fabric_only',
             name: fabricData.name,
             length: customLength,
             parentCategory: fabricData.parentCategory,
             quantity: 1,
             price: `$${(customLength * (fabricData.price_per_meter || 45)).toFixed(2)}`
-          }];
-        }
+          }
+        ];
       });
+      showToast(`${fabricData.name} (${customLength}m) added to your bag`);
     }
     setIsCartOpen(true);
   };
 
-  // POSTS STATED LAYOUT DIRECTLY INTO LIVE DATABASE VIA CENTRALLY SPECIFIED URL
   const handleConfirmOrderSubmit = async () => {
     if (cart.length === 0) return;
 
@@ -260,173 +485,326 @@ function App() {
 
       const resData = await response.json();
 
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: `Splendid! I have officially processed your custom layouts. Your custom profile configurations are logged under Confirmation Token Reference: #ORDER-00${resData.order_id}. Our tailors have been notified!`
-      }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: `Splendid! I have officially processed your custom layouts. Your bespoke configuration is logged under Confirmation Reference #ORDER-00${resData.order_id}. Our tailors have been notified.`
+        }
+      ]);
 
       setCart([]);
       setIsCartOpen(false);
-      alert(`🎉 Order Allocation Confirmed Successfully!\nSaved in PostgreSQL order table index token: #00${resData.order_id}`);
-    } catch (err) {
-      alert("Fulfillment Network Interruption: Could not save order payload sequence.");
+      showToast(`Order #00${resData.order_id} confirmed and archived`, 'success');
+    } catch {
+      showToast("Could not save order. Please check your connection.", 'error');
     }
   };
 
   const handleRemoveFromCart = (index) => {
-    setCart(prev => prev.filter((_, i) => i !== index));
+    setCart((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const parseMatrix = (matrixData) => {
-    if (!matrixData) return { fabrics: [], buttons: [], lining_options: [] };
-    try {
-      return typeof matrixData === 'string' ? JSON.parse(matrixData) : matrixData;
-    } catch (e) {
-      return { fabrics: [], buttons: [], lining_options: [] };
-    }
-  };
-
-  const getGlobalFabricLibrary = () => {
-    const uniqueFabrics = new Map();
-    catalog.forEach(product => {
-      const matrix = parseMatrix(product.customization_matrix);
-      if (matrix && Array.isArray(matrix.fabrics)) {
-        matrix.fabrics.forEach(fab => {
-          if (!uniqueFabrics.has(fab.name)) {
-            let contextLabel = "Premium Fabric Swatch Outfits";
-            if (product.category.includes("Suits")) contextLabel = "Premium Suiting Options";
-            if (product.category.includes("Gowns")) contextLabel = "Bridal & Evening Gown Outfits";
-            if (product.category.includes("Sarees")) contextLabel = "Traditional Wedding & Festive Sarees";
-            uniqueFabrics.set(fab.name, { ...fab, parentCategory: contextLabel, sampleProduct: product.name });
-          }
-        });
-      }
+  const categoryCounts = useMemo(() => {
+    const counts = { All: catalog.length };
+    catalog.forEach((p) => {
+      counts[p.category] = (counts[p.category] || 0) + 1;
     });
-    return Array.from(uniqueFabrics.values());
-  };
+    return counts;
+  }, [catalog]);
 
-  const menuCategories = ['All', 'Bespoke Fabrics', 'Suits - Men', 'Suits - Women', 'Gowns', 'Sarees', 'Coats - Men', 'Coats - Women', 'Scarfs - Men', 'Scarfs - Women'];
-  const visibleProducts = catalog.filter(p => {
-    const matchesSearch = (p.name || '').toLowerCase().includes(searchQuery.toLowerCase()) || (p.category || '').toLowerCase().includes(searchQuery.toLowerCase());
-    if (filteredCategory === 'All' || filteredCategory === 'Bespoke Fabrics') return matchesSearch;
-    return p.category === filteredCategory && matchesSearch;
-  });
+  const hasSearch = searchQuery.trim().length > 0;
+  const shouldShowCollection = filteredCategory !== null || hasSearch;
 
-  const selectedProduct = catalog.find(p => p.base_product_id === selectedProductId);
-  const activeMatrix = selectedProduct ? parseMatrix(selectedProduct.customization_matrix) : null;
+  const visibleProducts = useMemo(() => {
+    if (!shouldShowCollection) return [];
+    const q = searchQuery.trim().toLowerCase();
+    return catalog.filter((p) => {
+      const matchesSearch =
+        !q ||
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q) ||
+        (p.description || '').toLowerCase().includes(q);
+      if (!filteredCategory || filteredCategory === 'All') return matchesSearch;
+      if (filteredCategory === 'Bespoke Fabrics') {
+        return p.category === 'Bespoke Fabrics' && matchesSearch;
+      }
+      return p.category === filteredCategory && matchesSearch;
+    });
+  }, [catalog, filteredCategory, searchQuery, shouldShowCollection]);
+
+  const fabricProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return catalog.filter((p) => {
+      if (p.category !== 'Bespoke Fabrics') return false;
+      if (!q) return true;
+      return (
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.description || '').toLowerCase().includes(q)
+      );
+    });
+  }, [catalog, searchQuery]);
+
+  const selectedProduct = useMemo(
+    () => catalog.find((p) => p.base_product_id === selectedProductId),
+    [catalog, selectedProductId]
+  );
+
+  const activeMatrix = useMemo(
+    () => (selectedProduct ? parseMatrix(selectedProduct.customization_matrix) : null),
+    [selectedProduct]
+  );
 
   const getImagePlaceholder = (name, category) => {
     const title = (name || '').toLowerCase();
     const cat = (category || '').toLowerCase();
     if (cat.includes('suit')) {
       return title.includes('women') || cat.includes('women')
-        ? "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&q=80&w=500"
-        : "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&q=80&w=500";
+        ? "/collections/suits-women.jpg"
+        : "/collections/suits-men.jpg";
     }
-    if (cat.includes('gown')) return "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&q=80&w=500";
-    if (cat.includes('saree')) return "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80&w=500";
-    return "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=500";
+    if (cat.includes('gown')) {
+      return "/collections/gowns.jpg";
+    }
+    if (cat.includes('saree')) {
+      return "/collections/sarees.jpg";
+    }
+    if (cat.includes('coat')) {
+      return title.includes('women') || cat.includes('women')
+        ? "/collections/coats-women.jpg"
+        : "/collections/coats-men.jpg";
+    }
+    if (cat.includes('scarf')) {
+      return title.includes('women') || cat.includes('women')
+        ? "/collections/scarfs-women.jpg"
+        : "/collections/scarfs-men.jpg";
+    }
+    if (cat.includes('fabric')) {
+      return "/collections/fabrics.jpg";
+    }
+    return "/collections/gowns.jpg";
   };
 
   const totalCartItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
+  const handleCategoryClick = (cat) => {
+    setFilteredCategory(cat);
+    setSelectedProductId(null);
+    setHighlightedFabricId(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePageSwitch = (page) => {
+    setActivePage(page);
+    setSelectedProductId(null);
+    setFilteredCategory(null);
+    setSearchQuery('');
+    setHighlightedFabricId(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div className="showroom-workspace">
-
-      {/* GLOBAL VIEWPORT: INDEPENDENT DIGITAL RETAIL WEBSITE STORE */}
-      <div className="showroom-display-pane">
-        <header className="showroom-navbar">
-          <div className="logo" onClick={() => { setSelectedProductId(null); setFilteredCategory('All'); }}>
-            ✨ Agent Boutique
+    <div className="maison-shell">
+      {/* BAR-FREE FLOATING BRAND HEADER (Auto-hides on scroll down) */}
+      <header className={`maison-floating-header ${isHeaderVisible ? '' : 'header-hidden'}`}>
+        <button type="button" className="maison-brand" onClick={() => handlePageSwitch('atelier')}>
+          <BoutiqueEmblem className="brand-crest" />
+          <div className="brand-text-stack">
+            <span className="maison-brand-name">Agent Boutique</span>
+            <span className="maison-brand-sub">Maison de Couture</span>
           </div>
+        </button>
 
-          <div className="search-bar-shell">
-            <input
-              type="text"
-              placeholder="🔍 Search across 160 varieties of suits, traditional sarees, bridal gowns..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+        {/* Floating Page Links (No Bar!) */}
+        <nav className="maison-floating-links" aria-label="Primary Pages">
+          <button
+            type="button"
+            className={`nav-text-link ${activePage === 'atelier' && !shouldShowCollection && !selectedProduct ? 'active' : ''}`}
+            onClick={() => handlePageSwitch('atelier')}
+          >
+            Atelier
+          </button>
+          <button
+            type="button"
+            className={`nav-text-link ${activePage === 'lookbook' && !shouldShowCollection && !selectedProduct ? 'active' : ''}`}
+            onClick={() => handlePageSwitch('lookbook')}
+          >
+            Lookbook
+          </button>
+          <button
+            type="button"
+            className={`nav-text-link ${filteredCategory === 'Bespoke Fabrics' ? 'active' : ''}`}
+            onClick={() => handleCategoryClick('Bespoke Fabrics')}
+          >
+            Fabrics
+          </button>
+          <button
+            type="button"
+            className={`nav-text-link ${activePage === 'craft' && !shouldShowCollection && !selectedProduct ? 'active' : ''}`}
+            onClick={() => handlePageSwitch('craft')}
+          >
+            Craft
+          </button>
+        </nav>
 
-          <div className="cart-widget-trigger" onClick={() => setIsCartOpen(true)}>
-            🛒 Open Order Bag ({totalCartItemsCount})
-          </div>
-        </header>
-
-        <div className="showroom-filter-bar architecture-nav">
-          {menuCategories.map(cat => (
-            <button
-              key={cat}
-              className={`filter-tab ${filteredCategory === cat && !selectedProductId ? 'active' : ''}`}
-              onClick={() => { setFilteredCategory(cat); setSelectedProductId(null); }}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        <div className="product-view-container">
-          {backendError ? (
-            <div style={{ padding: '30px', background: '#2a1414', border: '1px solid #ef4444', borderRadius: '8px', color: '#fca5a5', textAlign: 'left', maxWidth: '600px', margin: '0 auto' }}>
-              <h4 style={{ margin: '0 0 10px 0', fontSize: '1.1rem' }}>⚠️ Showroom Connection Status</h4>
-              <p style={{ fontSize: '0.9rem', lineHeight: '1.5', color: '#cbd5e1' }}>{backendError}</p>
-              <button onClick={() => window.location.reload()} style={{ marginTop: '15px', background: '#ef4444', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '4px', fontWeight: '700', cursor: 'pointer' }}>
-                Retry Network Sync
+        {/* Floating Corner Controls */}
+        <div className="maison-corner-actions">
+          {isSearchOpen ? (
+            <div className="maison-search-float">
+              <input
+                ref={searchInputRef}
+                type="text"
+                placeholder="Search gowns, sarees, suits..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (selectedProductId) setSelectedProductId(null);
+                }}
+              />
+              <button
+                type="button"
+                className="maison-icon-close"
+                onClick={() => {
+                  setSearchQuery('');
+                  setIsSearchOpen(false);
+                }}
+                aria-label="Close search"
+              >
+                ×
               </button>
             </div>
-          ) : selectedProduct ? (
+          ) : (
+            <button
+              type="button"
+              className="maison-float-chip"
+              onClick={() => setIsSearchOpen(true)}
+            >
+              Search
+            </button>
+          )}
 
-            /* VIEW TIER A: LIVE CUSTOMIZABLE PRODUCT RUNTIME BLOCK */
-            <div className="product-detail-page">
-              <button className="back-btn" onClick={() => setSelectedProductId(null)}>← Return to Catalog Grid Floor</button>
+          <button
+            type="button"
+            className="maison-float-chip"
+            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          >
+            {theme === 'dark' ? 'Bright' : 'Noir'}
+          </button>
 
-              <div className="detail-layout">
-                <img src={selectedProduct.image_url || getImagePlaceholder(selectedProduct.name, selectedProduct.category)} alt={selectedProduct.name} className="detail-img" />
-                <div className="detail-info">
-                  <span className="cat-badge">{selectedProduct.category}</span>
-                  <h2>{selectedProduct.name}</h2>
-                  <p className="description-text">{selectedProduct.description}</p>
+          <button
+            type="button"
+            className="maison-float-chip bag-chip"
+            onClick={() => setIsCartOpen(true)}
+          >
+            <span>Bag</span>
+            {totalCartItemsCount > 0 && <span className="bag-count-badge">{totalCartItemsCount}</span>}
+          </button>
+        </div>
+      </header>
 
-                  <div className="customization-status-card-box">
-                    <h4>Current Order Profile Specifications:</h4>
-                    <p>🧵 Foundation Fabric Selection: <strong style={{ color: '#3b82f6' }}>{activeFabric ? activeFabric.name : 'Unassigned foundation'}</strong></p>
-                    <p>🛡️ Selected Inner Lining Shell: <strong style={{ color: '#10b981' }}>{activeLining || 'Standard Lining default'}</strong></p>
+      {/* MAIN CONTENT */}
+      <main className="maison-canvas">
+        {backendError ? (
+          <div className="floating-error-card">
+            <h4>Showroom Connection Status</h4>
+            <p>{backendError}</p>
+            <button type="button" className="maison-primary-btn" onClick={() => window.location.reload()}>
+              Retry Connection
+            </button>
+          </div>
+        ) : selectedProduct ? (
+          /* BESPOKE GARMENT STUDIO VIEW */
+          <section className="product-detail-stage">
+            <button type="button" className="maison-back-link" onClick={() => setSelectedProductId(null)}>
+              Back to {filteredCategory || 'Collection'}
+            </button>
+
+            <div className="floating-detail-card">
+              <div className="detail-visual-wrap">
+                <img
+                  src={selectedProduct.image_url || getImagePlaceholder(selectedProduct.name, selectedProduct.category)}
+                  alt={selectedProduct.name}
+                  className="detail-img"
+                />
+              </div>
+
+              <div className="detail-info">
+                <span className="floating-cat-chip">{selectedProduct.category}</span>
+                <h1 className="detail-title">{selectedProduct.name}</h1>
+                <p className="description-text">{selectedProduct.description}</p>
+
+                <div className="floating-spec-summary">
+                  <div className="spec-row">
+                    <span className="spec-label">Foundation Fabric</span>
+                    <strong className="spec-value accent">
+                      {activeFabric ? activeFabric.name : 'Select a swatch below'}
+                    </strong>
                   </div>
+                  <div className="spec-row">
+                    <span className="spec-label">Inner Lining</span>
+                    <strong className="spec-value">{activeLining || 'Standard Lining'}</strong>
+                  </div>
+                </div>
 
-                  <div className="price-tag">Bespoke Design Fitting Tier Price</div>
-                  <button className="add-to-cart-btn" onClick={() => handleAddToCart('apparel')}>
-                    Add This Configured Cut To Bag
+                <div className="detail-cta-row">
+                  <div className="price-display">
+                    <span className="price-caption">Bespoke Fitting</span>
+                    <span className="price-figure">$1,499</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="maison-primary-btn"
+                    onClick={() => handleAddToCart('apparel')}
+                  >
+                    Add Configured Cut to Bag
                   </button>
                 </div>
               </div>
+            </div>
 
-              <div className="fabric-catalog-showcase">
-                <h3>🧵 Available Compatible Foundations for {selectedProduct.name}</h3>
-                <p className="section-sub-intro">Select a material swatch below to dynamically alter this garment structure prior to ordering:</p>
+            {activeMatrix?.fabrics?.length > 0 && (
+              <div className="customization-section">
+                <div className="section-heading">
+                  <h2>Compatible Foundation Fabrics</h2>
+                  <p>Select a material swatch to tailor this silhouette</p>
+                </div>
                 <div className="fabric-swatch-grid">
-                  {activeMatrix && Array.isArray(activeMatrix.fabrics) && activeMatrix.fabrics.map((fabric, idx) => (
-                    <div key={idx} className={`fabric-swatch-card ${activeFabric?.name === fabric.name ? 'selected-border' : ''}`}>
-                      <div className="fabric-card-header">
-                        <h4>{fabric.name}</h4>
-                        <span className="weight-pill">{fabric.weight}</span>
-                      </div>
-                      <p className="fabric-stat"><strong>Texture profile:</strong> {fabric.texture}</p>
-                      <button className="select-fabric-indicator-btn" onClick={() => setActiveFabric(fabric)}>
-                        {activeFabric?.name === fabric.name ? '✓ Selected as Base' : 'Apply to This Silhouette'}
+                  {activeMatrix.fabrics.map((fabric, idx) => {
+                    const isSelected = activeFabric?.name === fabric.name;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        className={`floating-swatch-card ${isSelected ? 'selected' : ''}`}
+                        onClick={() => setActiveFabric(fabric)}
+                      >
+                        <div className="swatch-top">
+                          <h4>{fabric.name}</h4>
+                          {fabric.weight && <span className="weight-pill">{fabric.weight}</span>}
+                        </div>
+                        <p className="fabric-stat">{fabric.texture}</p>
+                        <span className="swatch-action-label">
+                          {isSelected ? 'Selected Foundation' : 'Apply to Silhouette'}
+                        </span>
                       </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
+            )}
 
-              <div className="fabric-catalog-showcase" style={{ marginTop: '30px' }}>
-                <h3>🛡️ Inner Haberdashery Lining Structural Options</h3>
-                <div className="lining-selection-flex-row">
-                  {activeMatrix && Array.isArray(activeMatrix.lining_options) && activeMatrix.lining_options.map((lining, idx) => (
+            {activeMatrix?.lining_options?.length > 0 && (
+              <div className="customization-section">
+                <div className="section-heading">
+                  <h2>Inner Haberdashery Lining</h2>
+                  <p>Choose the interior finish for comfort and drape</p>
+                </div>
+                <div className="lining-selection-row">
+                  {activeMatrix.lining_options.map((lining, idx) => (
                     <button
                       key={idx}
-                      className={`lining-selection-pill-btn ${activeLining === lining ? 'active-lining' : ''}`}
+                      type="button"
+                      className={`floating-lining-pill ${activeLining === lining ? 'active' : ''}`}
                       onClick={() => setActiveLining(lining)}
                     >
                       {lining}
@@ -434,15 +812,24 @@ function App() {
                   ))}
                 </div>
               </div>
+            )}
+          </section>
+        ) : shouldShowCollection ? (
+          filteredCategory === 'Bespoke Fabrics' ? (
+            /* BESPOKE FABRICS VAULT */
+            <section className="collection-stage">
+              <div className="collection-header">
+                <button type="button" className="maison-back-link" onClick={() => handlePageSwitch('atelier')}>
+                  Atelier Home
+                </button>
+                <h1 className="collection-title">Bespoke Fabrics</h1>
+                <p className="collection-subtitle">
+                  Order raw couture yardage cut to your exact meter requirements.
+                </p>
+              </div>
 
-            </div>
-          ) : filteredCategory === 'Bespoke Fabrics' ? (
-
-            <div className="fabric-catalog-showcase" style={{ marginTop: 0 }}>
-              <h3>🧵 Global Raw Bespoke Material Vault</h3>
-              <p className="section-sub-intro">Order raw premium materials independently sorted by custom cut length requirements (Meters):</p>
               <div className="fabric-vault-grid">
-                {catalog.filter(p => p.category === 'Bespoke Fabrics').map((product) => {
+                {fabricProducts.map((product) => {
                   const matrix = parseMatrix(product.customization_matrix);
                   return (
                     <FabricProductCard
@@ -450,123 +837,487 @@ function App() {
                       product={product}
                       matrix={matrix}
                       isHighlighted={highlightedFabricId === product.base_product_id}
-                      onAddToBag={(length) => handleAddToCart('fabric_only', {
-                        name: product.name,
-                        parentCategory: matrix.use_case || 'Bespoke Fabrics',
-                        price_per_meter: matrix.price_per_meter || 45
-                      }, length)}
+                      onAddToBag={(length) =>
+                        handleAddToCart(
+                          'fabric_only',
+                          {
+                            name: product.name,
+                            parentCategory: matrix.use_case || 'Bespoke Fabrics',
+                            price_per_meter: matrix.price_per_meter || 45
+                          },
+                          length
+                        )
+                      }
                     />
                   );
                 })}
               </div>
-            </div>
-
+            </section>
           ) : (
+            /* ACTIVE DRESS TYPE COLLECTION GALLERY */
+            <section className="collection-stage">
+              <div className="collection-header">
+                <button type="button" className="maison-back-link" onClick={() => handlePageSwitch('atelier')}>
+                  Atelier Home
+                </button>
+                <h1 className="collection-title">
+                  {hasSearch && !filteredCategory
+                    ? `Results for “${searchQuery}”`
+                    : filteredCategory === 'All'
+                      ? 'All Collections'
+                      : filteredCategory}
+                </h1>
+                <p className="collection-subtitle">
+                  {isCatalogLoading
+                    ? 'Preparing atelier pieces...'
+                    : `${visibleProducts.length} ${visibleProducts.length === 1 ? 'piece' : 'pieces'} curated`}
+                </p>
 
-            <div className="catalog-grid-layout">
-              {visibleProducts.map(product => (
-                <div
-                  key={product.base_product_id}
-                  className="catalog-card"
-                  onClick={() => {
-                    if (product.category === 'Bespoke Fabrics') {
-                      // Bespoke Fabrics go to the vault + highlight that card, not the apparel detail view
-                      setFilteredCategory('Bespoke Fabrics');
-                      setHighlightedFabricId(product.base_product_id);
-                      setSelectedProductId(null);
-                    } else {
-                      handleProductSelect(product.base_product_id);
-                    }
-                  }}
-                >
-                  <div className="img-wrapper"><img src={product.image_url || getImagePlaceholder(product.name, product.category)} alt={product.name} /></div>
-                  <div className="card-meta">
-                    <h3>{product.name}</h3>
-                    <span className="category-subtext">{product.category}</span>
-                  </div>
+                {/* Quick floating room switcher */}
+                <div className="maison-chapter-index compact">
+                  {MENU_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={`maison-chapter-pill ${filteredCategory === cat.id ? 'active' : ''}`}
+                      onClick={() => handleCategoryClick(cat.id)}
+                    >
+                      <span>{cat.label}</span>
+                    </button>
+                  ))}
                 </div>
+              </div>
+
+              {visibleProducts.length === 0 && !isCatalogLoading ? (
+                <div className="floating-empty-card">
+                  <p>No pieces matched your current filter. Try another dress type or clear your search.</p>
+                  <button type="button" className="maison-primary-btn" onClick={() => handlePageSwitch('atelier')}>
+                    Return to Atelier Home
+                  </button>
+                </div>
+              ) : (
+                <div className="catalog-grid-layout">
+                  {visibleProducts.map((product) => (
+                    <article
+                      key={product.base_product_id}
+                      className="floating-catalog-card"
+                      onClick={() => {
+                        if (product.category === 'Bespoke Fabrics') {
+                          setFilteredCategory('Bespoke Fabrics');
+                          setHighlightedFabricId(product.base_product_id);
+                          setSelectedProductId(null);
+                        } else {
+                          handleProductSelect(product.base_product_id);
+                        }
+                      }}
+                    >
+                      <div className="img-wrapper">
+                        <img
+                          src={product.image_url || getImagePlaceholder(product.name, product.category)}
+                          alt={product.name}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                      <div className="card-meta">
+                        <h3>{product.name}</h3>
+                        <span className="category-subtext">{product.category}</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          )
+        ) : activePage === 'lookbook' ? (
+          /* PAGE 2: EDITORIAL LOOKBOOK */
+          <section className="lookbook-page">
+            <div className="page-intro">
+              <h1 className="page-display-title">Seasonal Lookbook</h1>
+              <p className="page-display-sub">
+                Select any editorial silhouette below to step inside its full collection.
+              </p>
+            </div>
+            <div className="lookbook-editorial-grid">
+              {COLLECTION_SHOWCASE.map((col, idx) => (
+                <button
+                  key={col.id}
+                  type="button"
+                  className={`lookbook-spread-card ${idx % 3 === 0 ? 'tall' : ''}`}
+                  onClick={() => handleCategoryClick(col.id)}
+                >
+                  <img src={col.image} alt={col.label} loading="lazy" decoding="async" />
+                  <div className="spread-overlay">
+                    <span className="spread-tag">{col.tagline}</span>
+                    <h3>{col.label}</h3>
+                  </div>
+                </button>
               ))}
             </div>
-          )}
-        </div>
-      </div>
+          </section>
+        ) : activePage === 'craft' ? (
+          /* PAGE 3: ATELIER CRAFT & HERITAGE */
+          <section className="craft-page">
+            <div className="page-intro">
+              <h1 className="page-display-title">The Craft of Agent Boutique</h1>
+              <p className="page-display-sub">
+                Every garment begins as raw mill-direct yardage and is tailored to your exact fabric and lining specifications.
+              </p>
+            </div>
 
-      {/* RIGHT VIEWPORT: PERSISTENT COMPANION AI ADVISOR INTERFACE */}
-      <div className="assistant-sidebar-pane">
-        <div className="assistant-header">
-          <div><h3>Marco</h3><small style={{ color: '#10b981', fontWeight: 700 }}>Personal Stylist Connoisseur</small></div>
-          <span className="live-pulse">🟢 Online</span>
+            <div className="craft-pillars-grid">
+              <div className="craft-pillar-card">
+                <svg className="craft-svg" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <circle cx="20" cy="20" r="14" />
+                  <path d="M12 20h16M20 12v16" strokeLinecap="round" />
+                </svg>
+                <h3>Architectural Cut</h3>
+                <p>Structured shoulders, hand-basted lapels, and fluid evening drapes tailored across 9 signature dress rooms.</p>
+              </div>
+              <div className="craft-pillar-card">
+                <svg className="craft-svg" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M8 12h24v16H8z" />
+                  <path d="M8 18h24M14 12v16M26 12v16" />
+                </svg>
+                <h3>Mill-Direct Swatches</h3>
+                <p>Mongolian brushed cashmere, mulberry silk, and high-twist wool — available both on garments and by the meter.</p>
+              </div>
+              <div className="craft-pillar-card">
+                <svg className="craft-svg" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M20 6l12 8v12l-12 8-12-8V14l12-8z" />
+                  <circle cx="20" cy="20" r="4" />
+                </svg>
+                <h3>Marco Concierge</h3>
+                <p>Your private AI stylist pairs silhouettes, fabrics, and linings in real time and sends your order directly to our tailors.</p>
+              </div>
+            </div>
+
+            <div className="craft-cta-center">
+              <button type="button" className="maison-primary-btn" onClick={() => handlePageSwitch('atelier')}>
+                Return to Atelier Rooms
+              </button>
+            </div>
+          </section>
+        ) : (
+          /* PAGE 1: FRAMER-STYLE CINEMATIC ATELIER HOME */
+          <div className="framer-atelier-home">
+            {/* Full-Bleed Cinematic Hero */}
+            <section className="cinematic-hero">
+              <img src={HERO_IMAGE} alt="Agent Boutique Couture" className="hero-bg-photo" />
+              <div className="hero-vignette" />
+              <div className="hero-foreground">
+                <div className="hero-copy-block">
+                  <span className="hero-season-tag">Autumn / Winter Atelier</span>
+                  <h1 className="hero-display-headline">
+                    Crafted for presence. Tailored without compromise.
+                  </h1>
+                  <p className="hero-lead">
+                    Nine curated dress rooms, mill-direct fabrics, and private styling by Marco.
+                  </p>
+                  <div className="hero-action-row">
+                    <button
+                      type="button"
+                      className="maison-primary-btn"
+                      onClick={() => roomsRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                    >
+                      Explore Dress Rooms
+                    </button>
+                    <button
+                      type="button"
+                      className="hero-ghost-btn"
+                      onClick={() => setIsChatOpen(true)}
+                    >
+                      Consult Marco
+                    </button>
+                  </div>
+                </div>
+
+                {/* Floating Agent Spotlight Card inside Hero */}
+                <button
+                  type="button"
+                  className="hero-floating-agent-card"
+                  onClick={() => setIsChatOpen(true)}
+                >
+                  <div className="hero-agent-emblem">
+                    <BoutiqueEmblem className="hero-agent-crest" />
+                    <span className="hero-agent-dot" aria-hidden="true" />
+                  </div>
+                  <div className="feature-meta">
+                    <span className="feature-kicker">Meet Marco · Private Stylist</span>
+                    <strong>Let me style your bespoke look</strong>
+                    <span className="feature-action">Tap to start styling</span>
+                  </div>
+                </button>
+              </div>
+            </section>
+
+            {/* Dress Rooms Gallery (only opens collection when clicked!) */}
+            <section ref={roomsRef} className="atelier-rooms-section reveal-up">
+              <div className="rooms-heading-row">
+                <div>
+                  <h2>Curated Dress Rooms</h2>
+                  <p>Select a category to reveal its complete collection</p>
+                </div>
+                <button
+                  type="button"
+                  className="maison-float-chip"
+                  onClick={() => handleCategoryClick('All')}
+                >
+                  View All {catalog.length > 0 ? `(${catalog.length})` : ''}
+                </button>
+              </div>
+
+              <div className="rooms-bento-grid">
+                {COLLECTION_SHOWCASE.map((col, idx) => (
+                  <button
+                    key={col.id}
+                    type="button"
+                    className={`room-card reveal-up ${idx === 0 || idx === 3 ? 'wide' : ''}`}
+                    onClick={() => handleCategoryClick(col.id)}
+                  >
+                    <img src={col.image} alt={col.label} loading="lazy" decoding="async" />
+                    <div className="room-scrim" />
+                    <div className="room-overlay">
+                      <div className="room-title-line">
+                        <h3>{col.label}</h3>
+                        {categoryCounts[col.id] !== undefined && (
+                          <span className="room-count">{categoryCounts[col.id]}</span>
+                        )}
+                      </div>
+                      <p>{col.tagline}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Atelier Craft Strip */}
+            <section className="craft-pillars-grid reveal-up">
+              <div className="craft-pillar-card">
+                <svg className="craft-svg" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <circle cx="20" cy="20" r="14" />
+                  <path d="M12 20h16M20 12v16" strokeLinecap="round" />
+                </svg>
+                <h3>Bespoke Silhouettes</h3>
+                <p>Every suit, gown, coat, and saree can be paired with custom foundation fabrics and linings.</p>
+              </div>
+              <div className="craft-pillar-card">
+                <svg className="craft-svg" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M8 12h24v16H8z" />
+                  <path d="M8 18h24M14 12v16M26 12v16" />
+                </svg>
+                <h3>Raw Couture Yardage</h3>
+                <p>Order cashmere, silk, and fine wool independently by the meter from our Bespoke Fabrics vault.</p>
+              </div>
+              <div className="craft-pillar-card">
+                <svg className="craft-svg" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M20 6l12 8v12l-12 8-12-8V14l12-8z" />
+                  <circle cx="20" cy="20" r="4" />
+                </svg>
+                <h3>Styled by Marco</h3>
+                <p>Open the floating stylist anytime to jump directly to matching pieces, swatches, and linings.</p>
+              </div>
+            </section>
+          </div>
+        )}
+      </main>
+
+      {/* FLOATING MARCO LAUNCHER + CALLOUT WHEN CLOSED */}
+      {!isChatOpen && (
+        <div className="floating-agent-launcher">
+          {!isPromptDismissed && (
+            <div className="floating-help-callout" onClick={() => setIsChatOpen(true)}>
+              <span className="callout-text">Want some help? Let me style you</span>
+              <button
+                type="button"
+                className="callout-dismiss"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsPromptDismissed(true);
+                }}
+                aria-label="Dismiss prompt"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="floating-agent-orb"
+            onClick={() => setIsChatOpen(true)}
+            aria-label="Open Marco personal stylist chat"
+          >
+            <BoutiqueEmblem className="orb-crest" />
+            <span className="orb-pulse" aria-hidden="true" />
+            <span>Ask Marco</span>
+          </button>
         </div>
+      )}
+
+      {/* CLASSY FLOATING RIGHT-SIDE CHAT INTERFACE */}
+      <aside
+        className={`floating-chat-panel ${isChatOpen ? 'open' : ''}`}
+        aria-hidden={!isChatOpen}
+      >
+        <div className="chat-panel-header">
+          <div className="chat-persona">
+            <div className="persona-emblem">
+              <BoutiqueEmblem className="avatar-crest" />
+            </div>
+            <div>
+              <h3>Marco</h3>
+              <span className="persona-status">
+                <span className="status-dot" />
+                Private Stylist · Agent Boutique
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="chat-close-btn"
+            onClick={() => setIsChatOpen(false)}
+            aria-label="Close chat"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="chat-quick-prompts">
+          {AGENT_QUICK_PROMPTS.map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              className="chat-prompt-chip"
+              onClick={() => sendChatText(prompt)}
+              disabled={isLoading}
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
+
         <div className="chat-message-stream">
           {messages.map((msg, index) => (
             <div key={index} className={`message-row ${msg.role}`}>
-              <div className="message-bubble"><p>{formatAndParseChatText(msg.content)}</p></div>
+              <div className="message-bubble">
+                <p>{formatAndParseChatText(msg.content)}</p>
+              </div>
             </div>
           ))}
-          {isLoading && <div className="message-row assistant"><div className="message-bubble typing-glow">Marco is syncing customization vectors...</div></div>}
+          {isLoading && (
+            <div className="message-row assistant">
+              <div className="message-bubble typing-glow">Curating from the atelier vault...</div>
+            </div>
+          )}
           <div ref={chatEndRef} />
         </div>
-        <form onSubmit={handleSendMessage} className="assistant-input-tray">
-          <input type="text" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type a message to map designs systematically..." disabled={isLoading} />
-          <button type="submit" disabled={isLoading}>Send</button>
-        </form>
-      </div>
 
-      {/* TRANSACTION OVERLAY SLIDE OUT DRAWER MODAL CONTAINER */}
+        <form onSubmit={handleSendMessage} className="chat-input-dock">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask Marco for suits, gowns, fabrics..."
+            disabled={isLoading}
+          />
+          <button type="submit" disabled={isLoading || !input.trim()}>
+            Send
+          </button>
+        </form>
+      </aside>
+
+      {/* FLOATING ORDER BAG DRAWER */}
       {isCartOpen && (
-        <div className="cart-slide-out-overlay-modal">
-          <div className="cart-content-drawer">
+        <div className="floating-drawer-backdrop" onClick={() => setIsCartOpen(false)}>
+          <div className="floating-cart-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="cart-drawer-header">
-              <h3>Bespoke Order Bag Checkout Review</h3>
-              <button className="close-cart-btn" onClick={() => setIsCartOpen(false)}>✕ Close</button>
+              <div>
+                <h3>Your Bespoke Bag</h3>
+                <span className="cart-subtitle">
+                  {totalCartItemsCount} {totalCartItemsCount === 1 ? 'item' : 'items'}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="chat-close-btn"
+                onClick={() => setIsCartOpen(false)}
+                aria-label="Close bag"
+              >
+                ×
+              </button>
             </div>
 
             <div className="cart-items-wrapper-list">
               {cart.length === 0 ? (
-                <p style={{ color: '#666', padding: '40px 0', textAlign: 'center' }}>Your bespoke order container bag is completely empty.</p>
+                <div className="empty-bag-state">
+                  <p>Your bespoke order bag is currently empty.</p>
+                </div>
               ) : (
-                <>
-                  {cart.map((item, idx) => (
-                    <div key={idx} className="cart-transaction-row-card">
-                      <div style={{ textAlign: 'left' }}>
-                        {item.type === 'apparel' ? (
-                          <>
-                            <h4>{item.name} <span className="qty-tag">x{item.quantity}</span></h4>
-                            <span className="category-subtext" style={{ fontSize: '0.75rem' }}>{item.category}</span>
-                            <p className="cart-spec-note">🧵 Base Thread: <span>{item.fabric?.name}</span></p>
-                            <p className="cart-spec-note">🛡️ Inner Lining Shell: <span>{item.lining}</span></p>
-                          </>
-                        ) : (
-                          <>
-                            <h4>{item.name} <span className="qty-tag">x{item.quantity}</span></h4>
-                            <span className="category-subtext" style={{ fontSize: '0.75rem', color: '#10b981' }}>Independent Material Cut</span>
-                            <p className="cart-spec-note">📏 Linear Length: <span>{item.length} Meters</span></p>
-                          </>
-                        )}
-                      </div>
-                      <div className="cart-card-right-actions">
-                        <div className="cart-item-price">{item.price}</div>
-                        <button className="cart-remove-item-action-btn" onClick={() => handleRemoveFromCart(idx)}>Delete Cut</button>
-                      </div>
+                cart.map((item, idx) => (
+                  <div key={idx} className="floating-cart-item">
+                    <div className="cart-item-info">
+                      {item.type === 'apparel' ? (
+                        <>
+                          <h4>
+                            {item.name} <span className="qty-tag">×{item.quantity}</span>
+                          </h4>
+                          <span className="category-subtext">{item.category}</span>
+                          <p className="cart-spec-note">
+                            Fabric: <span>{item.fabric?.name}</span>
+                          </p>
+                          <p className="cart-spec-note">
+                            Lining: <span>{item.lining}</span>
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <h4>
+                            {item.name} <span className="qty-tag">×{item.quantity}</span>
+                          </h4>
+                          <span className="category-subtext">Independent Material Cut</span>
+                          <p className="cart-spec-note">
+                            Length: <span>{item.length} Meters</span>
+                          </p>
+                        </>
+                      )}
                     </div>
-                  ))}
-
-                  <div style={{ marginTop: '30px', borderTop: '1px solid #262626', paddingTop: '20px' }}>
-                    <button
-                      className="add-to-cart-btn"
-                      style={{ maxWidth: '100%', width: '100%', background: '#10b981' }}
-                      onClick={handleConfirmOrderSubmit}
-                    >
-                      Confirm Order Allocation & Archive to DB
-                    </button>
+                    <div className="cart-card-right-actions">
+                      <div className="cart-item-price">{item.price}</div>
+                      <button
+                        type="button"
+                        className="cart-remove-btn"
+                        onClick={() => handleRemoveFromCart(idx)}
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
-                </>
+                ))
               )}
             </div>
+
+            {cart.length > 0 && (
+              <div className="cart-drawer-footer">
+                <button
+                  type="button"
+                  className="maison-primary-btn full-width"
+                  onClick={handleConfirmOrderSubmit}
+                >
+                  Confirm Order & Archive
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
 
+      {/* SUBTLE FLOATING TOAST */}
+      {toast && (
+        <div className={`floating-toast ${toast.tone}`}>
+          <span>{toast.message}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -584,41 +1335,49 @@ function FabricProductCard({ product, matrix, isHighlighted, onAddToBag }) {
   }, [isHighlighted]);
 
   return (
-    <div ref={cardRef} className={`fabric-product-card${isHighlighted ? ' fabric-highlighted' : ''}`}>
+    <article ref={cardRef} className={`floating-fabric-card ${isHighlighted ? 'highlighted' : ''}`}>
       {product.image_url && (
-        <img src={product.image_url} alt={product.name} className="fabric-product-img" />
+        <div className="fabric-img-wrap">
+          <img
+            src={product.image_url}
+            alt={product.name}
+            className="fabric-product-img"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       )}
       <div className="fabric-card-body">
         <div className="fabric-card-header">
           <div>
             <h4>{product.name}</h4>
-            <small style={{ color: '#3b82f6', fontWeight: 700, textTransform: 'uppercase', display: 'block', marginTop: '4px' }}>
-              {matrix.use_case || 'Premium Bespoke Fabric'}
-            </small>
+            <span className="fabric-use-case">{matrix.use_case || 'Premium Bespoke Fabric'}</span>
           </div>
           {matrix.weight_gsm && <span className="weight-pill">{matrix.weight_gsm}</span>}
         </div>
-        {matrix.weave_texture && (
-          <p className="fabric-stat"><strong>Weave Texture:</strong> {matrix.weave_texture}</p>
-        )}
-        <div className="fabric-purchase-length-input-control-row">
-          <label>Required Cut Length:</label>
+        {matrix.weave_texture && <p className="fabric-stat">{matrix.weave_texture}</p>}
+        <div className="fabric-length-row">
+          <label>Cut Length</label>
           <div className="input-stepper-flex">
             <input
               type="number"
               min={minLength}
               max="50"
               value={length}
-              onChange={(e) => setLength(Math.max(minLength, parseInt(e.target.value) || minLength))}
+              onChange={(e) => setLength(Math.max(minLength, parseInt(e.target.value, 10) || minLength))}
             />
-            <span>Meters</span>
+            <span>m</span>
           </div>
         </div>
-        <button className="select-fabric-indicator-btn active-buy-btn" onClick={() => onAddToBag(length)}>
-          Purchase Fabric Segment (${(length * pricePerMeter).toFixed(2)})
+        <button
+          type="button"
+          className="maison-primary-btn full-width"
+          onClick={() => onAddToBag(length)}
+        >
+          Add Fabric (${(length * pricePerMeter).toFixed(2)})
         </button>
       </div>
-    </div>
+    </article>
   );
 }
 
