@@ -324,12 +324,14 @@ function App() {
         if (targetOptionMatch) {
           setActiveLining(targetOptionMatch);
           showToast(`Lining set to ${targetOptionMatch}`);
+          sendChatText(`I selected ${targetOptionMatch}`);
           return;
         }
       }
       const fallbackLining = textLabel.replace(/Apply\s+/i, '');
       setActiveLining(fallbackLining);
       showToast(`Lining set to ${fallbackLining}`);
+      sendChatText(`I selected ${fallbackLining}`);
       return;
     }
 
@@ -350,6 +352,7 @@ function App() {
         if (fabricMatch) {
           setActiveFabric(fabricMatch);
           showToast(`Fabric set to ${fabricMatch.name}`);
+          sendChatText(`Apply ${fabricMatch.name}`);
           return;
         }
       }
@@ -368,6 +371,7 @@ function App() {
 
     if (matchedItem) {
       handleProductSelect(matchedItem.base_product_id);
+      sendChatText(`I choose ${matchedItem.name}`);
     }
   };
 

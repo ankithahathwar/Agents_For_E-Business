@@ -145,14 +145,34 @@ def process_showroom_order_commit(payload: OrderPayload):
 # =====================================================================
 # ROUTE 3: MASTER UNION CONCIERGE ASSISTANT LAYER (Marco) - HARDENED
 # =====================================================================
-def classify_user_intent(user_message: str) -> str:
+def classify_user_intent(user_message: str, recent_messages: list | None = None) -> str:
     """Evaluates whether the incoming text belongs in our retail store or is completely off-topic."""
+    msg_lower = user_message.lower().strip()
+    # If the user is already in an active shopping session and sends a short follow-up/selection, allow it directly
+    if recent_messages and len(recent_messages) > 0:
+        follow_up_cues = [
+            "first", "second", "third", "fourth", "1st", "2nd", "3rd", "4th",
+            "one", "this", "that", "yes", "yeah", "yep", "ig", "apply", "select",
+            "silk", "wool", "cashmere", "linen", "velvet", "cotton", "satin",
+            "lining", "saree", "gown", "suit", "coat", "scarf", "fabric"
+        ]
+        if len(msg_lower.split()) <= 8 or any(cue in msg_lower for cue in follow_up_cues):
+            return "SHOPPING"
+
+    context_snippet = ""
+    if recent_messages:
+        last_turns = recent_messages[-4:]
+        context_snippet = "\nRecent conversation:\n" + "\n".join(
+            f"{m['role']}: {m['content'][:200]}" for m in last_turns
+        )
+
     router_instruction = (
         "You are the absolute front-door traffic router for 'Agent Boutique'. "
         "Your sole task is to classify the user's input message into one of two strict categories:\n"
-        "1. SHOPPING - If the user is greeting you, asking about clothes, suits, fabrics, linings, ordering items, or requesting fashion curation.\n"
-        "2. OFF_TOPIC - If the user is asking about general knowledge, music, celebrities, history, science, math, school homework, coding scripts, or any topic outside a clothing store catalog.\n\n"
-        "CRITICAL: You must output EXACTLY one word: either 'SHOPPING' or 'OFF_TOPIC'. Do not include periods, spaces, prefaces, or explanations."
+        "1. SHOPPING - If the user is greeting you, asking about clothes, suits, fabrics, linings, ordering items, selecting an option from the previous message, or requesting fashion curation.\n"
+        "2. OFF_TOPIC - ONLY if the user is clearly asking about unrelated topics like general knowledge, music, celebrities, history, science, math, school homework, or coding scripts.\n"
+        f"{context_snippet}\n\n"
+        "CRITICAL: Output EXACTLY one word: 'SHOPPING' or 'OFF_TOPIC'."
     )
     
     try:
@@ -175,15 +195,15 @@ def classify_user_intent(user_message: str) -> str:
 @app.post("/api/chat")
 def handle_concierge_chat(payload: ChatRequest):
     user_input = payload.user_message
-    
-    # 🛑 1. FIREWALL GATEKEEPER CHECK
-    intent = classify_user_intent(user_input)
+    session_key = payload.session_id
+    recent_msgs = SESSION_MEMORY.get(session_key, {}).get("messages", [])
+
+    # 🛑 1. FIREWALL GATEKEEPER CHECK (context-aware)
+    intent = classify_user_intent(user_input, recent_msgs)
     if "OFF_TOP_IC" in intent or "OFF_TOPIC" in intent:
         return {
             "reply": "I am here exclusively as your personal stylist at Agent Boutique. Let's return to designing your premium apparel layers. What category can I help you map out today?"
         }
-        
-    session_key = payload.session_id
     
     # Initialize session memory securely with clean slot-state tracking
     if session_key not in SESSION_MEMORY:
