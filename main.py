@@ -1,5 +1,6 @@
 # pyrefly: ignore [missing-import]
 import os
+import re
 import json
 # pyrefly: ignore [untyped-import]
 import psycopg2
@@ -154,6 +155,8 @@ def classify_user_intent(user_message: str, recent_messages: list | None = None)
             "first", "second", "third", "fourth", "1st", "2nd", "3rd", "4th",
             "one", "this", "that", "yes", "yeah", "yep", "ig", "apply", "select",
             "choose", "pick", "prefer", "view", "browse", "show",
+            "men", "mens", "women", "womens", "woman", "lady", "ladies", "both",
+            "dress", "dresses", "wedding", "bridal", "outfit", "attire",
             "silk", "wool", "cashmere", "linen", "velvet", "cotton", "satin",
             "lining", "saree", "gown", "suit", "coat", "scarf", "fabric"
         ]
@@ -217,10 +220,13 @@ def handle_concierge_chat(payload: ChatRequest):
     
     user_msg_lower = user_input.lower().replace("'", "").replace("-", " ")
     
-    # 🎯 2. SLOT-STATE EXTRACTION ENGINE
-    has_both = "both" in user_msg_lower or ("men" in user_msg_lower and "women" in user_msg_lower)
-    has_women = not has_both and any(w in user_msg_lower for w in ["women", "lady", "ladies", "woman"])
-    has_men = not has_both and any(m in user_msg_lower for m in ["men", "man", "guy", "gents", "gentlem"])
+    # 🎯 2. SLOT-STATE EXTRACTION ENGINE (word-boundary safe so "women" never matches "men")
+    has_women = bool(re.search(r'\b(women|womens|woman|lady|ladies)\b', user_msg_lower))
+    has_men = bool(re.search(r'\b(men|mens|man|guy|guys|gents|gentleman|gentlemen)\b', user_msg_lower))
+    has_both = bool(re.search(r'\bboth\b', user_msg_lower)) or (has_men and has_women)
+    if has_both:
+        has_women = False
+        has_men = False
     
     # Update Gender Slot memory if detected
     if has_both:
@@ -241,7 +247,7 @@ def handle_concierge_chat(payload: ChatRequest):
     elif any(s in user_msg_lower for s in ["scarf", "scarves"]):
         SESSION_MEMORY[session_key]["active_noun"] = "Scarfs"
         gender_split_noun_this_turn = True
-    elif "gown" in user_msg_lower:
+    elif any(g in user_msg_lower for g in ["gown", "dress", "bridal"]):
         SESSION_MEMORY[session_key]["active_noun"] = "Gowns"
     elif "saree" in user_msg_lower or "sari" in user_msg_lower:
         SESSION_MEMORY[session_key]["active_noun"] = "Sarees"
