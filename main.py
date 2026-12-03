@@ -224,7 +224,7 @@ def handle_concierge_chat(payload: ChatRequest):
         SESSION_MEMORY[session_key]["active_noun"] = "Gowns"
     elif "saree" in user_msg_lower or "sari" in user_msg_lower:
         SESSION_MEMORY[session_key]["active_noun"] = "Sarees"
-    elif any(f in user_msg_lower for f in ["fabric", "material", "swatch"]):
+    elif any(f in user_msg_lower for f in ["fabric", "material", "swatch", "cashmere", "silk", "wool", "linen", "velvet", "cotton", "satin", "chiffon", "tweed", "yardage", "meter"]):
         SESSION_MEMORY[session_key]["active_noun"] = "Bespoke Fabrics"
 
     # KEY FIX: Gender slot bleed prevention.
@@ -283,6 +283,13 @@ def handle_concierge_chat(payload: ChatRequest):
                 detected_category = f"{current_noun} - {current_gender}"
             else:
                 is_ambiguous_turn = True
+        elif current_gender in ["Men", "Women"]:
+            # User already specified Men's or Women's without a specific noun yet — don't loop!
+            detected_category = None
+            is_ambiguous_turn = False
+        elif any(w in user_msg_lower for w in ["hi", "hello", "hey", "help", "style", "curate", "recommend", "suggest"]):
+            detected_category = None
+            is_ambiguous_turn = False
         else:
             is_ambiguous_turn = True
 
@@ -354,6 +361,11 @@ def handle_concierge_chat(payload: ChatRequest):
                             "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category ILIKE %s LIMIT 10;",
                             (f"%{current_noun}%",)
                         )
+                    elif current_gender in ["Men", "Women"]:
+                        cursor.execute(
+                            "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category ILIKE %s LIMIT 10;",
+                            (f"% - {current_gender}%",)
+                        )
                     else:
                         cursor.execute(
                             "SELECT base_product_id, name, category, description, customization_matrix FROM products LIMIT 10;"
@@ -393,8 +405,8 @@ def handle_concierge_chat(payload: ChatRequest):
         )
         SESSION_MEMORY[session_key]["messages"].append({"role": "user", "content": user_input})
         SESSION_MEMORY[session_key]["messages"].append({"role": "assistant", "content": clarification_reply})
-        if len(SESSION_MEMORY[session_key]["messages"]) > 8:
-            SESSION_MEMORY[session_key]["messages"] = SESSION_MEMORY[session_key]["messages"][-8:]
+        if len(SESSION_MEMORY[session_key]["messages"]) > 20:
+            SESSION_MEMORY[session_key]["messages"] = SESSION_MEMORY[session_key]["messages"][-20:]
         return {"reply": clarification_reply}
 
     # 5. SAFE-FAIL ZONE B: Large Language Model Inference Completion Layer
@@ -446,8 +458,8 @@ def handle_concierge_chat(payload: ChatRequest):
         SESSION_MEMORY[session_key]["messages"].append({"role": "user", "content": user_input})
         SESSION_MEMORY[session_key]["messages"].append({"role": "assistant", "content": ai_reply})
         
-        if len(SESSION_MEMORY[session_key]["messages"]) > 8:
-            SESSION_MEMORY[session_key]["messages"] = SESSION_MEMORY[session_key]["messages"][-8:]
+        if len(SESSION_MEMORY[session_key]["messages"]) > 20:
+            SESSION_MEMORY[session_key]["messages"] = SESSION_MEMORY[session_key]["messages"][-20:]
             
         return {"reply": ai_reply}
 

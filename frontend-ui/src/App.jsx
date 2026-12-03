@@ -93,6 +93,44 @@ function BoutiqueEmblem({ className = '' }) {
   );
 }
 
+function MarcoCharacter({ className = '', mode = 'idle' }) {
+  return (
+    <svg
+      className={`marco-char mode-${mode} ${className}`}
+      viewBox="0 0 48 52"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.85"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Thinking dots when Marco is thinking */}
+      {mode === 'thinking' && (
+        <g className="marco-think-dots">
+          <circle cx="33" cy="8" r="1.4" fill="currentColor" stroke="none" className="dot-1" />
+          <circle cx="38" cy="5.5" r="1.8" fill="currentColor" stroke="none" className="dot-2" />
+        </g>
+      )}
+      <g className="marco-body-group">
+        {/* Hanger hook */}
+        <path d="M24 6c-2.1 0-3.4 1.3-3.4 2.9 0 1.4 1 2.2 2.5 2.9l.9.4v2.3" />
+        {/* Hanger shoulders */}
+        <path d="M24 14.5L10.5 24c-1.1.7-.6 2.4.7 2.4h25.6c1.3 0 1.8-1.7.7-2.4L24 14.5z" />
+        {/* Left & Right Arms */}
+        <path d="M11 25.5c-2.8 1.2-4.6 3.2-5.4 5.8" className="marco-arm-left" />
+        <path
+          d={mode === 'thinking' ? 'M37 25.5c2.2-2.6 1.5-6.2-1.4-7.8' : 'M37 25.5c2.8-1.2 4.6-3.4 5.4-6.2'}
+          className="marco-arm-right"
+        />
+        {/* Left & Right Legs */}
+        <path d="M19.5 26.5l-2.2 13.5-2.8 1.5" className="marco-leg-left" />
+        <path d="M28.5 26.5l2.2 13.5 2.8 1.5" className="marco-leg-right" />
+      </g>
+    </svg>
+  );
+}
+
 const MENU_CATEGORIES = [
   { id: 'Gowns', label: 'Gowns' },
   { id: 'Sarees', label: 'Sarees' },
@@ -1040,11 +1078,10 @@ function App() {
                     onClick={() => setIsChatOpen(true)}
                   >
                     <div className="hero-agent-emblem">
-                      <BoutiqueEmblem className="hero-agent-crest" />
-                      <span className="hero-agent-dot" aria-hidden="true" />
+                      <MarcoCharacter className="hero-agent-crest" mode="dance" />
                     </div>
                     <div className="feature-meta">
-                      <span className="feature-kicker">Meet Marco · Private Stylist</span>
+                      <span className="feature-kicker">Meet Marco</span>
                       <strong>Let me style your bespoke look</strong>
                       <span className="feature-action">Tap to start styling</span>
                     </div>
@@ -1150,8 +1187,7 @@ function App() {
             onClick={() => setIsChatOpen(true)}
             aria-label="Open Marco personal stylist chat"
           >
-            <BoutiqueEmblem className="orb-crest" />
-            <span className="orb-pulse" aria-hidden="true" />
+            <MarcoCharacter className="orb-crest" mode="dance" />
             <span>Ask Marco</span>
           </button>
         </div>
@@ -1165,15 +1201,9 @@ function App() {
         <div className="chat-panel-header">
           <div className="chat-persona">
             <div className="persona-emblem">
-              <BoutiqueEmblem className="avatar-crest" />
+              <MarcoCharacter className="avatar-crest" mode={isLoading ? 'thinking' : 'idle'} />
             </div>
-            <div>
-              <h3>Marco</h3>
-              <span className="persona-status">
-                <span className="status-dot" />
-                Private Stylist · Agent Boutique
-              </span>
-            </div>
+            <h3>Marco</h3>
           </div>
           <button
             type="button"
@@ -1209,7 +1239,10 @@ function App() {
           ))}
           {isLoading && (
             <div className="message-row assistant">
-              <div className="message-bubble typing-glow">Curating from the atelier vault...</div>
+              <div className="message-bubble typing-bubble">
+                <MarcoCharacter className="typing-marco-crest" mode="thinking" />
+                <span>Marco is curating your look...</span>
+              </div>
             </div>
           )}
           <div ref={chatEndRef} />

@@ -1444,9 +1444,140 @@ button:focus-visible {
   border-bottom-right-radius: 6px;
 }
 
-.typing-glow {
+.typing-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--text-secondary) !important;
-  font-style: italic;
+}
+
+.typing-marco-crest {
+  width: 28px;
+  height: 30px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* =====================================================================
+   ANIMATED MARCO HANGER CHARACTER (DANCING INVITE & THINKING POSE)
+   ===================================================================== */
+.marco-char {
+  overflow: visible;
+}
+
+.marco-char .marco-body-group,
+.marco-char .marco-leg-left,
+.marco-char .marco-leg-right,
+.marco-char .marco-arm-left,
+.marco-char .marco-arm-right {
+  transform-box: fill-box;
+}
+
+.marco-char.mode-dance .marco-body-group {
+  transform-origin: 50% 60%;
+  animation: marcoBounce 1.5s ease-in-out infinite;
+}
+
+.marco-char.mode-dance .marco-leg-left {
+  transform-origin: top center;
+  animation: marcoStepLeft 1.5s ease-in-out infinite;
+}
+
+.marco-char.mode-dance .marco-leg-right {
+  transform-origin: top center;
+  animation: marcoStepRight 1.5s ease-in-out infinite;
+}
+
+.marco-char.mode-dance .marco-arm-right {
+  transform-origin: left center;
+  animation: marcoWave 1.5s ease-in-out infinite;
+}
+
+.marco-char.mode-thinking .marco-body-group {
+  transform-origin: 50% 70%;
+  animation: marcoThinkTilt 2.2s ease-in-out infinite;
+}
+
+.marco-char.mode-thinking .dot-1 {
+  animation: thinkDotPulse 1.2s ease-in-out infinite;
+}
+
+.marco-char.mode-thinking .dot-2 {
+  animation: thinkDotPulse 1.2s ease-in-out 0.35s infinite;
+}
+
+@keyframes marcoBounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-2.2px) rotate(-3deg);
+  }
+  75% {
+    transform: translateY(-2.2px) rotate(3deg);
+  }
+}
+
+@keyframes marcoStepLeft {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(14deg);
+  }
+  75% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes marcoStepRight {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes marcoWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-18deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes marcoThinkTilt {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes thinkDotPulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
 }
 
 .showroom-inline-link {
