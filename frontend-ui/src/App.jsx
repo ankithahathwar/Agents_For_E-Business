@@ -1032,22 +1032,24 @@ function App() {
                   </div>
                 </div>
 
-                {/* Floating Agent Spotlight Card inside Hero */}
-                <button
-                  type="button"
-                  className="hero-floating-agent-card"
-                  onClick={() => setIsChatOpen(true)}
-                >
-                  <div className="hero-agent-emblem">
-                    <BoutiqueEmblem className="hero-agent-crest" />
-                    <span className="hero-agent-dot" aria-hidden="true" />
-                  </div>
-                  <div className="feature-meta">
-                    <span className="feature-kicker">Meet Marco · Private Stylist</span>
-                    <strong>Let me style your bespoke look</strong>
-                    <span className="feature-action">Tap to start styling</span>
-                  </div>
-                </button>
+                {/* Floating Agent Spotlight Card inside Hero (hides when chat is open) */}
+                {!isChatOpen && (
+                  <button
+                    type="button"
+                    className="hero-floating-agent-card"
+                    onClick={() => setIsChatOpen(true)}
+                  >
+                    <div className="hero-agent-emblem">
+                      <BoutiqueEmblem className="hero-agent-crest" />
+                      <span className="hero-agent-dot" aria-hidden="true" />
+                    </div>
+                    <div className="feature-meta">
+                      <span className="feature-kicker">Meet Marco · Private Stylist</span>
+                      <strong>Let me style your bespoke look</strong>
+                      <span className="feature-action">Tap to start styling</span>
+                    </div>
+                  </button>
+                )}
               </div>
             </section>
 

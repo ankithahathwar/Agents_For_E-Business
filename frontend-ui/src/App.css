@@ -1294,9 +1294,7 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   border-radius: 28px;
-  background: var(--bg-float);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background: var(--bg-float-solid);
   box-shadow: var(--shadow-float);
   overflow: hidden;
   opacity: 0;
