@@ -305,32 +305,59 @@ def handle_concierge_chat(payload: ChatRequest):
                     detected_category = f"{current_noun} - {current_gender}"
 
             try:
-                query_vector = get_gemini_embedding(user_input)
+                query_vector = None
+                try:
+                    query_vector = get_gemini_embedding(user_input)
+                except Exception as embed_err:
+                    print(f"⚠️ Gemini embedding unavailable ({embed_err}); using PostgreSQL keyword/category fallback.")
+
                 conn = get_db_connection()
                 cursor = conn.cursor()
                 db_matches = []
-                
-                if detected_category:
-                    search_query = """
-                    SELECT p.base_product_id, p.name, p.category, p.description, p.customization_matrix
-                    FROM catalog_embeddings c
-                    JOIN products p ON c.base_product_id = p.base_product_id
-                    WHERE p.category = %s
-                    ORDER BY c.embedding <=> %s::vector
-                    LIMIT 10;
-                    """
-                    cursor.execute(search_query, (detected_category, query_vector))
-                    db_matches = cursor.fetchall()
+
+                if query_vector is not None:
+                    if detected_category:
+                        search_query = """
+                        SELECT p.base_product_id, p.name, p.category, p.description, p.customization_matrix
+                        FROM catalog_embeddings c
+                        JOIN products p ON c.base_product_id = p.base_product_id
+                        WHERE p.category = %s
+                        ORDER BY c.embedding <=> %s::vector
+                        LIMIT 10;
+                        """
+                        cursor.execute(search_query, (detected_category, query_vector))
+                        db_matches = cursor.fetchall()
+                    else:
+                        # ✨ This un-filtered vector path will execute for fabrics and surface real items naturally
+                        search_query = """
+                        SELECT p.base_product_id, p.name, p.category, p.description, p.customization_matrix
+                        FROM catalog_embeddings c
+                        JOIN products p ON c.base_product_id = p.base_product_id
+                        ORDER BY c.embedding <=> %s::vector
+                        LIMIT 10;
+                        """
+                        cursor.execute(search_query, (query_vector,))
+                        db_matches = cursor.fetchall()
                 else:
-                    # ✨ This un-filtered vector path will execute for fabrics and surface real items naturally
-                    search_query = """
-                    SELECT p.base_product_id, p.name, p.category, p.description, p.customization_matrix
-                    FROM catalog_embeddings c
-                    JOIN products p ON c.base_product_id = p.base_product_id
-                    ORDER BY c.embedding <=> %s::vector
-                    LIMIT 10;
-                    """
-                    cursor.execute(search_query, (query_vector,))
+                    # Direct SQL fallback when Gemini embeddings are geo-blocked or unavailable
+                    if detected_category:
+                        cursor.execute(
+                            "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category = %s LIMIT 10;",
+                            (detected_category,)
+                        )
+                    elif current_noun == "Bespoke Fabrics":
+                        cursor.execute(
+                            "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category = 'Bespoke Fabrics' LIMIT 10;"
+                        )
+                    elif current_noun:
+                        cursor.execute(
+                            "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category ILIKE %s LIMIT 10;",
+                            (f"%{current_noun}%",)
+                        )
+                    else:
+                        cursor.execute(
+                            "SELECT base_product_id, name, category, description, customization_matrix FROM products LIMIT 10;"
+                        )
                     db_matches = cursor.fetchall()
                     
                 cursor.close()
