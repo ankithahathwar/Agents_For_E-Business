@@ -156,7 +156,7 @@ def classify_user_intent(user_message: str, recent_messages: list | None = None)
             "silk", "wool", "cashmere", "linen", "velvet", "cotton", "satin",
             "lining", "saree", "gown", "suit", "coat", "scarf", "fabric"
         ]
-        if len(msg_lower.split()) <= 8 or any(cue in msg_lower for cue in follow_up_cues):
+        if any(cue in msg_lower for cue in follow_up_cues):
             return "SHOPPING"
 
     context_snippet = ""
