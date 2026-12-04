@@ -9,7 +9,7 @@ A full-stack AI-driven luxury fashion storefront and bespoke customization engin
 ### 1. Native LLM Tool-Calling Concierge (`search_catalog`)
 Rather than relying on brittle Python keyword slot-extractors or an isolated pre-classifier, Marco uses native OpenAI-compatible **tool calling** via Groq:
 * **`search_catalog(category, query)`:** Queries the 173-item catalog across 9 dress rooms (`Gowns`, `Sarees`, `Suits - Men`, `Suits - Women`, `Coats - Men`, `Coats - Women`, `Scarfs - Men`, `Scarfs - Women`, `Bespoke Fabrics`).
-* **Resilient Hybrid Retrieval:** Attempts semantic vector search using **Gemini Embeddings (`gemini-embedding-2`)** + `pgvector`, automatically falls back to **PostgreSQL SQL (`category` / `ILIKE`)** if embeddings are geo-blocked or unavailable, and falls back to `products.json` if the database is unreachable locally.
+* **Resilient Hybrid Retrieval:** Attempts semantic vector search using **Gemini Embeddings (`gemini-embedding-2`)** + `pgvector`, and automatically falls back to **PostgreSQL SQL (`category` / `ILIKE`)** if embeddings are geo-blocked or unavailable.
 * **Session Context:** `SESSION_MEMORY` retains up to the last 20 messages per `session_id` in server memory.
 
 ### 2. Multi-Model Fallback & Rate-Limit Protection
@@ -40,7 +40,7 @@ Rather than relying on brittle Python keyword slot-extractors or an isolated pre
 ### Backend (`main.py`)
 * **Framework:** FastAPI + Uvicorn (Python 3.10+)
 * **Database:** Neon PostgreSQL with `pgvector` (`psycopg2` + `RealDictCursor`)
-* **Embeddings:** Google GenAI SDK (`gemini-embedding-2`) with SQL & `products.json` fallbacks
+* **Embeddings:** Google GenAI SDK (`gemini-embedding-2`) with PostgreSQL SQL fallback
 * **LLM Inference:** Groq Cloud (`qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, `openai/gpt-oss-120b`)
 
 ---

@@ -1,6 +1,5 @@
 # pyrefly: ignore [missing-import]
 import os
-import re
 import json
 # pyrefly: ignore [untyped-import]
 import psycopg2
@@ -281,29 +280,8 @@ def search_catalog(category: str = "", query: str = "") -> str:
         cursor.close()
         conn.close()
     except Exception as db_err:
-        print(f"⚠️ PostgreSQL lookup failed ({db_err}); checking local products.json fallback.")
-        try:
-            with open(os.path.join(os.path.dirname(__file__), "products.json"), "r", encoding="utf-8") as f:
-                local_items = json.load(f)
-            q_lower = clean_query.lower()
-            tokens = [t for t in re.split(r"\s+", q_lower) if len(t) > 2]
-            filtered = [
-                p for p in local_items
-                if (not clean_cat or p.get("category") == clean_cat)
-            ]
-            if tokens:
-                scored = []
-                for p in filtered:
-                    hay = f"{p.get('name', '')} {p.get('category', '')} {p.get('description', '')} {json.dumps(p.get('customization_matrix', {}))}".lower()
-                    score = sum(1 for t in tokens if t in hay)
-                    if score > 0:
-                        scored.append((score, p))
-                scored.sort(key=lambda x: x[0], reverse=True)
-                db_matches = [x[1] for x in scored[:8]] or filtered[:8]
-            else:
-                db_matches = filtered[:8]
-        except Exception:
-            db_matches = []
+        print(f"⚠️ PostgreSQL catalog lookup failed: {db_err}")
+        return "Catalog database is temporarily unavailable."
 
     if not db_matches:
         return "No matching products found in the catalog for that filter."
