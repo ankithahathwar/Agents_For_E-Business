@@ -402,7 +402,12 @@ function App() {
       }
     }
 
-    // 6. Exact product match by ID slug or full product name (no loose substring collisions)
+    // 6. Explicit selection link (/choose/<id> or "Choose Option ...") vs view-only preview (/shop/<id>)
+    const isExplicitChoose =
+      cleanTarget.includes('/choose/') ||
+      cleanLabel.startsWith('choose ') ||
+      cleanLabel.startsWith('select ');
+
     const targetSlug = cleanTarget.split('/').filter(Boolean).pop() || '';
     const matchedItem = catalog.find((item) => {
       const pid = (item.base_product_id || '').toLowerCase();
@@ -416,7 +421,11 @@ function App() {
 
     if (matchedItem) {
       handleProductSelect(matchedItem.base_product_id);
-      sendChatText(`I choose ${matchedItem.name}`);
+      if (isExplicitChoose) {
+        sendChatText(`I choose ${matchedItem.name}`);
+      } else {
+        showToast(`Previewing ${matchedItem.name}`);
+      }
     }
   };
 
