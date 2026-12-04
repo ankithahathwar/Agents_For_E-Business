@@ -853,7 +853,7 @@ function App() {
             <div className="floating-detail-card">
               <div className="detail-visual-wrap">
                 <img
-                  src={selectedProduct.image_url || getImagePlaceholder(selectedProduct.name, selectedProduct.category)}
+                  src={activeColor?.image || selectedProduct.image_url || getImagePlaceholder(selectedProduct.name, selectedProduct.category)}
                   alt={selectedProduct.name}
                   className="detail-img"
                 />
