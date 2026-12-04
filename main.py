@@ -138,360 +138,292 @@ def process_showroom_order_commit(payload: OrderPayload):
         raise HTTPException(status_code=500, detail=f"Order fulfillment database failure: {str(e)}")
 
 # =====================================================================
-# ROUTE 3: MASTER UNION CONCIERGE ASSISTANT LAYER (Marco)
+# ROUTE 3: TOOL-CALLING CONCIERGE ASSISTANT (Marco)
 # =====================================================================
-# =====================================================================
-# ROUTE 3: MASTER UNION CONCIERGE ASSISTANT LAYER (Marco)
-# =====================================================================
-# =====================================================================
-# ROUTE 3: MASTER UNION CONCIERGE ASSISTANT LAYER (Marco) - HARDENED
-# =====================================================================
-def classify_user_intent(user_message: str, recent_messages: list | None = None) -> str:
-    """Evaluates whether the incoming text belongs in our retail store or is completely off-topic."""
-    msg_lower = user_message.lower().strip()
-    # If the user is already in an active shopping session and sends a short follow-up/selection, allow it directly
-    if recent_messages and len(recent_messages) > 0:
-        follow_up_cues = [
-            "first", "second", "third", "fourth", "1st", "2nd", "3rd", "4th",
-            "one", "this", "that", "yes", "yeah", "yep", "ig", "apply", "select",
-            "choose", "pick", "prefer", "view", "browse", "show",
-            "men", "mens", "women", "womens", "woman", "lady", "ladies", "both",
-            "dress", "dresses", "wedding", "bridal", "outfit", "attire",
-            "silk", "wool", "cashmere", "linen", "velvet", "cotton", "satin",
-            "lining", "saree", "gown", "suit", "coat", "scarf", "fabric"
-        ]
-        if any(cue in msg_lower for cue in follow_up_cues):
-            return "SHOPPING"
+VALID_CATEGORIES = [
+    "Gowns",
+    "Sarees",
+    "Suits - Men",
+    "Suits - Women",
+    "Coats - Men",
+    "Coats - Women",
+    "Scarfs - Men",
+    "Scarfs - Women",
+    "Bespoke Fabrics",
+]
 
-    context_snippet = ""
-    if recent_messages:
-        last_turns = recent_messages[-4:]
-        context_snippet = "\nRecent conversation:\n" + "\n".join(
-            f"{m['role']}: {m['content'][:200]}" for m in last_turns
-        )
+CATALOG_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_catalog",
+            "description": (
+                "Search Agent Boutique's live inventory in PostgreSQL. "
+                "Call this whenever the customer asks for garments, outfits, wedding attire, or fabrics, "
+                "or when you need exact product IDs, fabric options, and lining options."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string",
+                        "description": (
+                            "Optional exact category filter. Must be one of: "
+                            "'Gowns', 'Sarees', 'Suits - Men', 'Suits - Women', "
+                            "'Coats - Men', 'Coats - Women', 'Scarfs - Men', 'Scarfs - Women', 'Bespoke Fabrics', "
+                            "or empty string to search across all categories."
+                        ),
+                    },
+                    "query": {
+                        "type": "string",
+                        "description": "Free-text search keywords such as 'wedding gown', 'cashmere', 'silk saree', 'charcoal suit'.",
+                    },
+                },
+                "required": ["query"],
+            },
+        },
+    }
+]
 
-    router_instruction = (
-        "You are the absolute front-door traffic router for 'Agent Boutique'. "
-        "Your sole task is to classify the user's input message into one of two strict categories:\n"
-        "1. SHOPPING - If the user is greeting you, asking about clothes, suits, fabrics, linings, ordering items, selecting an option from the previous message, or requesting fashion curation.\n"
-        "2. OFF_TOPIC - ONLY if the user is clearly asking about unrelated topics like general knowledge, music, celebrities, history, science, math, school homework, or coding scripts.\n"
-        f"{context_snippet}\n\n"
-        "CRITICAL: Output EXACTLY one word: 'SHOPPING' or 'OFF_TOPIC'."
-    )
-    
+
+def search_catalog(category: str = "", query: str = "") -> str:
+    """Queries PostgreSQL (with vector search when available, SQL fallback otherwise) for matching products."""
+    clean_cat = category.strip() if category else ""
+    if clean_cat and clean_cat not in VALID_CATEGORIES:
+        # Match case-insensitively if the model slightly varied casing
+        matched_cat = next((c for c in VALID_CATEGORIES if c.lower() == clean_cat.lower()), "")
+        clean_cat = matched_cat
+
+    clean_query = (query or "").strip()
+    db_matches = []
+
     try:
-        response = groq_client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=[
-                {"role": "system", "content": router_instruction},
-                {"role": "user", "content": user_message}
-            ],
-            temperature=0.0,
-            max_tokens=5 # Hard ceiling so it can't blabber
+        query_vector = None
+        if clean_query:
+            try:
+                query_vector = get_gemini_embedding(clean_query)
+            except Exception as embed_err:
+                print(f"⚠️ Gemini embedding unavailable ({embed_err}); using SQL fallback.")
+
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        if query_vector is not None:
+            if clean_cat:
+                cursor.execute(
+                    """
+                    SELECT p.base_product_id, p.name, p.category, p.description, p.customization_matrix
+                    FROM catalog_embeddings c
+                    JOIN products p ON c.base_product_id = p.base_product_id
+                    WHERE p.category = %s
+                    ORDER BY c.embedding <=> %s::vector
+                    LIMIT 8;
+                    """,
+                    (clean_cat, query_vector),
+                )
+            else:
+                cursor.execute(
+                    """
+                    SELECT p.base_product_id, p.name, p.category, p.description, p.customization_matrix
+                    FROM catalog_embeddings c
+                    JOIN products p ON c.base_product_id = p.base_product_id
+                    ORDER BY c.embedding <=> %s::vector
+                    LIMIT 8;
+                    """,
+                    (query_vector,),
+                )
+        else:
+            if clean_cat and clean_query:
+                like_pat = f"%{clean_query}%"
+                cursor.execute(
+                    """
+                    SELECT base_product_id, name, category, description, customization_matrix
+                    FROM products
+                    WHERE category = %s AND (name ILIKE %s OR description ILIKE %s)
+                    LIMIT 8;
+                    """,
+                    (clean_cat, like_pat, like_pat),
+                )
+                db_matches = cursor.fetchall()
+                if not db_matches:
+                    cursor.execute(
+                        "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category = %s LIMIT 8;",
+                        (clean_cat,),
+                    )
+                    db_matches = cursor.fetchall()
+            elif clean_cat:
+                cursor.execute(
+                    "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category = %s LIMIT 8;",
+                    (clean_cat,),
+                )
+                db_matches = cursor.fetchall()
+            elif clean_query:
+                like_pat = f"%{clean_query}%"
+                cursor.execute(
+                    """
+                    SELECT base_product_id, name, category, description, customization_matrix
+                    FROM products
+                    WHERE name ILIKE %s OR category ILIKE %s OR description ILIKE %s
+                    LIMIT 8;
+                    """,
+                    (like_pat, like_pat, like_pat),
+                )
+                db_matches = cursor.fetchall()
+            else:
+                cursor.execute(
+                    "SELECT base_product_id, name, category, description, customization_matrix FROM products LIMIT 8;"
+                )
+                db_matches = cursor.fetchall()
+
+        if query_vector is not None:
+            db_matches = cursor.fetchall()
+
+        cursor.close()
+        conn.close()
+    except Exception as db_err:
+        print(f"⚠️ PostgreSQL lookup failed ({db_err}); checking local products.json fallback.")
+        try:
+            with open(os.path.join(os.path.dirname(__file__), "products.json"), "r", encoding="utf-8") as f:
+                local_items = json.load(f)
+            q_lower = clean_query.lower()
+            tokens = [t for t in re.split(r"\s+", q_lower) if len(t) > 2]
+            filtered = [
+                p for p in local_items
+                if (not clean_cat or p.get("category") == clean_cat)
+            ]
+            if tokens:
+                scored = []
+                for p in filtered:
+                    hay = f"{p.get('name', '')} {p.get('category', '')} {p.get('description', '')} {json.dumps(p.get('customization_matrix', {}))}".lower()
+                    score = sum(1 for t in tokens if t in hay)
+                    if score > 0:
+                        scored.append((score, p))
+                scored.sort(key=lambda x: x[0], reverse=True)
+                db_matches = [x[1] for x in scored[:8]] or filtered[:8]
+            else:
+                db_matches = filtered[:8]
+        except Exception:
+            db_matches = []
+
+    if not db_matches:
+        return "No matching products found in the catalog for that filter."
+
+    lines = []
+    for i, item in enumerate(db_matches, 1):
+        lines.append(
+            f"ITEM {i}: ID={item['base_product_id']} | Name={item['name']} | Category={item['category']} | "
+            f"Description={item['description']} | Matrix={json.dumps(item['customization_matrix'])}"
         )
-        # pyrefly: ignore [missing-attribute]
-        return response.choices[0].message.content.strip().upper()
-    except Exception:
-        # Safe fallback: if the router fails, assume shopping to let the conversation try to continue
-        return "SHOPPING"
+    return "\n".join(lines)
+
+
+MARCO_SYSTEM_PROMPT = (
+    "You are Marco, the personal bespoke stylist and sales concierge for 'Agent Boutique'.\n"
+    "Your tone is warm, refined, conversational, and concise. Never use markdown bold asterisks '**'.\n\n"
+    "STRICT SCOPE GUARDRAIL:\n"
+    "- You ONLY assist with Agent Boutique's fashion catalog, outfits, fabrics, linings, and adding items to the bag.\n"
+    "- If the user asks about anything unrelated to fashion or our store (politics, history, science, math, coding, celebrities, general trivia, etc.), "
+    "politely refuse with: 'I am here exclusively as your personal stylist at Agent Boutique. Let's return to designing your premium apparel layers. What category can I help you map out today?'\n"
+    "- NEVER refuse a valid shopping reply, garment name, fabric name, gender clarification, or selection from your previous message.\n\n"
+    "GROUNDING & TOOL CALLING:\n"
+    "- You have the `search_catalog` tool to look up real products, fabrics, and linings.\n"
+    "- NEVER invent product names, IDs, fabrics, or linings. Always call `search_catalog` before recommending items.\n"
+    "- Categories in the store: Gowns, Sarees, Suits - Men, Suits - Women, Coats - Men, Coats - Women, Scarfs - Men, Scarfs - Women, Bespoke Fabrics.\n"
+    "- If the user asks for Suits, Coats, or Scarfs without specifying Men's or Women's, ask warmly whether they want Men's or Women's before calling `search_catalog`.\n\n"
+    "INTERACTIVE LINKS & STYLING PIPELINE:\n"
+    "- When presenting garments, show 3 real options with clickable links: [Exact Product Name](/shop/exact_base_product_id).\n"
+    "- For Bespoke Fabrics (sold by the meter), link each as [Exact Fabric Name](/fabric/exact_base_product_id) and ask them to set the cut length in meters and click 'Add Fabric'. Do NOT ask for a lining on raw fabrics.\n"
+    "- Once the customer picks a garment silhouette:\n"
+    "  STEP 1: Acknowledge the silhouette and present 2 compatible fabrics from its Matrix as clickable links: [Apply Fabric Name](/fabric/slug).\n"
+    "  STEP 2: Once they pick a fabric, present the available lining options from its Matrix as clickable links: [Apply Lining Name](/lining/slug).\n"
+    "  STEP 3: Once they pick a lining, congratulate them and provide clickable links [Add Configured Cut to Bag](/add-to-bag) and [Open Your Bag](/bag) so they can add it and check out in one click."
+)
 
 
 @app.post("/api/chat")
 def handle_concierge_chat(payload: ChatRequest):
-    user_input = payload.user_message
+    user_input = payload.user_message.strip()
     session_key = payload.session_id
-    recent_msgs = SESSION_MEMORY.get(session_key, {}).get("messages", [])
 
-    # 🛑 1. FIREWALL GATEKEEPER CHECK (context-aware)
-    intent = classify_user_intent(user_input, recent_msgs)
-    if "OFF_TOP_IC" in intent or "OFF_TOPIC" in intent:
-        return {
-            "reply": "I am here exclusively as your personal stylist at Agent Boutique. Let's return to designing your premium apparel layers. What category can I help you map out today?"
-        }
-    
-    # Initialize session memory securely with clean slot-state tracking
     if session_key not in SESSION_MEMORY:
-        SESSION_MEMORY[session_key] = {
-            "messages": [],
-            "active_noun": None,     # Slots tracked independently
-            "active_gender": None,   # Slots tracked independently
-            "last_context_string": ""
-        }
-    
-    user_msg_lower = user_input.lower().replace("'", "").replace("-", " ")
-    
-    # 🎯 2. SLOT-STATE EXTRACTION ENGINE (word-boundary safe so "women" never matches "men")
-    has_women = bool(re.search(r'\b(women|womens|woman|lady|ladies)\b', user_msg_lower))
-    has_men = bool(re.search(r'\b(men|mens|man|guy|guys|gents|gentleman|gentlemen)\b', user_msg_lower))
-    has_both = bool(re.search(r'\bboth\b', user_msg_lower)) or (has_men and has_women)
-    if has_both:
-        has_women = False
-        has_men = False
-    
-    # Update Gender Slot memory if detected
-    if has_both:
-        SESSION_MEMORY[session_key]["active_gender"] = "Both"
-    elif has_women:
-        SESSION_MEMORY[session_key]["active_gender"] = "Women"
-    elif has_men:
-        SESSION_MEMORY[session_key]["active_gender"] = "Men"
+        SESSION_MEMORY[session_key] = {"messages": []}
 
-    # Also track whether a gender-split noun was explicitly mentioned THIS turn
-    gender_split_noun_this_turn = False
-    if "suit" in user_msg_lower:
-        SESSION_MEMORY[session_key]["active_noun"] = "Suits"
-        gender_split_noun_this_turn = True
-    elif any(c in user_msg_lower for c in ["coat", "jacket", "blazer"]):
-        SESSION_MEMORY[session_key]["active_noun"] = "Coats"
-        gender_split_noun_this_turn = True
-    elif any(s in user_msg_lower for s in ["scarf", "scarves"]):
-        SESSION_MEMORY[session_key]["active_noun"] = "Scarfs"
-        gender_split_noun_this_turn = True
-    elif any(g in user_msg_lower for g in ["gown", "dress", "bridal"]):
-        SESSION_MEMORY[session_key]["active_noun"] = "Gowns"
-    elif "saree" in user_msg_lower or "sari" in user_msg_lower:
-        SESSION_MEMORY[session_key]["active_noun"] = "Sarees"
-    elif any(f in user_msg_lower for f in ["fabric", "material", "swatch", "cashmere", "silk", "wool", "linen", "velvet", "cotton", "satin", "chiffon", "tweed", "yardage", "meter"]):
-        SESSION_MEMORY[session_key]["active_noun"] = "Bespoke Fabrics"
+    history = SESSION_MEMORY[session_key]["messages"]
+    llm_messages = [{"role": "system", "content": MARCO_SYSTEM_PROMPT}]
+    llm_messages.extend(history)
+    llm_messages.append({"role": "user", "content": user_input})
 
-    # KEY FIX: Gender slot bleed prevention.
-    # If the user is explicitly requesting a NEW gender-split category (suits/coats/scarves)
-    # in this message but has NOT mentioned any gender keyword, clear the cached gender.
-    if gender_split_noun_this_turn and not has_men and not has_women and not has_both:
-        SESSION_MEMORY[session_key]["active_gender"] = None
-
-    # Pull current resolved states from long-term memory
-    current_noun = SESSION_MEMORY[session_key]["active_noun"]
-    current_gender = SESSION_MEMORY[session_key]["active_gender"]
-
-    inventory_context_string = ""
-    is_ambiguous_turn = False
-
-    # Context Persistence Check for Sequential Follow-ups
-    has_cached_context = SESSION_MEMORY[session_key]["last_context_string"] != ""
-    if has_cached_context:
-        follow_up_tokens = [
-            "3rd", "third", "1st", "first", "2nd", "second", "4th", "fourth", 
-            "one", "it", "this", "that", "about", "describe", "yes", "no",
-            "more", "some more", "top 10", "10", "ten", "list", "other", "others"
-        ]
-        is_conversational_follow_up = any(token in user_msg_lower for token in follow_up_tokens) and not has_women and not has_men and not any(n in user_msg_lower for n in ["suit", "coat", "jacket", "blazer", "scarf", "saree", "gown", "fabric", "material"])
-    else:
-        is_conversational_follow_up = False
-
-  # 🔄 3. CONVERSATIONAL PIPELINE ROUTING
-    # ✨ QUALITY FIX: Exclude "more" and "option" from freezing context, so requests for more choices hit the DB
-    has_cached_context = SESSION_MEMORY[session_key]["last_context_string"] != ""
-    if has_cached_context:
-        follow_up_tokens = [
-            "3rd", "third", "1st", "first", "2nd", "second", "4th", "fourth", 
-            "one", "it", "this", "that", "about", "describe", "yes", "no", "ten"
-        ]
-        is_conversational_follow_up = any(token in user_msg_lower for token in follow_up_tokens) and not has_women and not has_men and not any(n in user_msg_lower for n in ["suit", "coat", "jacket", "blazer", "scarf", "saree", "gown", "fabric", "material", "more", "option", "options"])
-    else:
-        is_conversational_follow_up = False
-
-    if is_conversational_follow_up:
-        inventory_context_string = SESSION_MEMORY[session_key]["last_context_string"]
-    else:
-        # Resolve target database category strings based on slot combinations
-        detected_category = None
-        
-        if current_noun:
-            if current_noun in ["Gowns", "Sarees"]:
-                detected_category = current_noun
-            elif current_noun == "Bespoke Fabrics":
-                # ✨ QUALITY FIX: Set to None! This forces fabrics to bypass strict category matching 
-                # and lets the raw vector similarity search pull dynamically from across all fabric types.
-                detected_category = None 
-            elif current_gender == "Both":
-                detected_category = None
-            elif current_gender in ["Men", "Women"]:
-                detected_category = f"{current_noun} - {current_gender}"
-            else:
-                is_ambiguous_turn = True
-        elif current_gender in ["Men", "Women"]:
-            # User already specified Men's or Women's without a specific noun yet — don't loop!
-            detected_category = None
-            is_ambiguous_turn = False
-        elif any(w in user_msg_lower for w in ["hi", "hello", "hey", "help", "style", "curate", "recommend", "suggest"]):
-            detected_category = None
-            is_ambiguous_turn = False
-        else:
-            is_ambiguous_turn = True
-
-        # 🗄️ 4. SAFE-FAIL ZONE A: Database & Vector Extraction Layer
-        if is_ambiguous_turn:
-            inventory_context_string = (
-                "CRITICAL ERROR CONTEXT: The customer requested apparel items but has not explicitly "
-                "clarified whether they are looking for the Men's or Women's collection. Do NOT display or "
-                "invent any inventory products yet. You must warmly and professionally ask the customer "
-                "to clarify which gender collection they want to explore today before proceeding."
-            )
-            SESSION_MEMORY[session_key]["active_gender"] = None
-        else:
-            if not detected_category and any(t in user_msg_lower for t in ["more", "less", "other", "10", "top"]):
-                current_noun = SESSION_MEMORY[session_key].get("active_noun")
-                current_gender = SESSION_MEMORY[session_key].get("active_gender")
-                if current_noun in ["Gowns", "Sarees"]:
-                    detected_category = current_noun
-                elif current_noun and current_gender and current_noun != "Bespoke Fabrics":
-                    detected_category = f"{current_noun} - {current_gender}"
-
-            try:
-                query_vector = None
-                try:
-                    query_vector = get_gemini_embedding(user_input)
-                except Exception as embed_err:
-                    print(f"⚠️ Gemini embedding unavailable ({embed_err}); using PostgreSQL keyword/category fallback.")
-
-                conn = get_db_connection()
-                cursor = conn.cursor()
-                db_matches = []
-
-                if query_vector is not None:
-                    if detected_category:
-                        search_query = """
-                        SELECT p.base_product_id, p.name, p.category, p.description, p.customization_matrix
-                        FROM catalog_embeddings c
-                        JOIN products p ON c.base_product_id = p.base_product_id
-                        WHERE p.category = %s
-                        ORDER BY c.embedding <=> %s::vector
-                        LIMIT 10;
-                        """
-                        cursor.execute(search_query, (detected_category, query_vector))
-                        db_matches = cursor.fetchall()
-                    else:
-                        # ✨ This un-filtered vector path will execute for fabrics and surface real items naturally
-                        search_query = """
-                        SELECT p.base_product_id, p.name, p.category, p.description, p.customization_matrix
-                        FROM catalog_embeddings c
-                        JOIN products p ON c.base_product_id = p.base_product_id
-                        ORDER BY c.embedding <=> %s::vector
-                        LIMIT 10;
-                        """
-                        cursor.execute(search_query, (query_vector,))
-                        db_matches = cursor.fetchall()
-                else:
-                    # Direct SQL fallback when Gemini embeddings are geo-blocked or unavailable
-                    if detected_category:
-                        cursor.execute(
-                            "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category = %s LIMIT 10;",
-                            (detected_category,)
-                        )
-                    elif current_noun == "Bespoke Fabrics":
-                        cursor.execute(
-                            "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category = 'Bespoke Fabrics' LIMIT 10;"
-                        )
-                    elif current_noun:
-                        cursor.execute(
-                            "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category ILIKE %s LIMIT 10;",
-                            (f"%{current_noun}%",)
-                        )
-                    elif current_gender in ["Men", "Women"]:
-                        cursor.execute(
-                            "SELECT base_product_id, name, category, description, customization_matrix FROM products WHERE category ILIKE %s LIMIT 10;",
-                            (f"% - {current_gender}%",)
-                        )
-                    else:
-                        cursor.execute(
-                            "SELECT base_product_id, name, category, description, customization_matrix FROM products LIMIT 10;"
-                        )
-                    db_matches = cursor.fetchall()
-                    
-                cursor.close()
-                conn.close()
-                
-                inventory_context_string = ""
-                if not db_matches:
-                    inventory_context_string = "No active products matching this specification sheet are currently loaded."
-                else:
-                    for index, item in enumerate(db_matches, 1):
-                        inventory_context_string += (
-                            # pyrefly: ignore [bad-index]
-                            f"ITEM {index}:\nID: {item['base_product_id']}\nName: {item['name']}\nCategory: {item['category']}\nDescription: {item['description']}\nMatrix: {json.dumps(item['customization_matrix'])}\n----------------------------------------\n"
-                        )
-                
-                SESSION_MEMORY[session_key]["last_context_string"] = inventory_context_string
-                
-            except Exception as db_err:
-                import traceback
-                print("⚠️ DATABASE OR EMBEDDING HICCUP DETECTED:")
-                traceback.print_exc()
-                inventory_context_string = SESSION_MEMORY[session_key]["last_context_string"] or "Showroom catalog connection is running slowly."
-
-    # GUARANTEED CLARIFICATION BYPASS: For ambiguous gender queries, return directly from Python.
-    # The LLM (llama-3.1-8b) can hallucinate products when it has long conversation history,
-    # ignoring the CRITICAL ERROR CONTEXT instruction. A direct Python return is 100% reliable.
-    if is_ambiguous_turn:
-        noun_display = current_noun.lower() if current_noun else "apparel"
-        clarification_reply = (
-            f"Certainly! Before I curate the right selection for you, may I ask \u2014 "
-            f"are you looking for our Men\u2019s or Women\u2019s {noun_display}? "
-            f"We carry both collections in our vault and I want to make sure I present exactly the right range for you."
-        )
-        SESSION_MEMORY[session_key]["messages"].append({"role": "user", "content": user_input})
-        SESSION_MEMORY[session_key]["messages"].append({"role": "assistant", "content": clarification_reply})
-        if len(SESSION_MEMORY[session_key]["messages"]) > 20:
-            SESSION_MEMORY[session_key]["messages"] = SESSION_MEMORY[session_key]["messages"][-20:]
-        return {"reply": clarification_reply}
-
-    # 5. SAFE-FAIL ZONE B: Large Language Model Inference Completion Layer
     try:
-        system_instruction = (
-            "You are Marco, an elite, highly persuasive human fashion consultant, salesman, and structured bespoke stylist for 'Agent Boutique'.\n"
-            "Your tone must be warm, sophisticated, conversational, and direct. Your layout presentation must be immaculate, avoiding overwhelming walls of text or raw asterisks '**'.\n\n"
-            
-            "⛔ ABSOLUTE CONTEXT PROTECTION & SCOPE GUARDRAILS:\n"
-            "0. STRICT OFF-TOPIC REFUSAL: You are operating strictly as a transactional retail showroom companion. You are NOT an encyclopedia, general assistant, or school tutor. "
-            "If the user asks about ANYTHING unrelated to our specific store catalog styles, materials, or fashion curation (including but not limited to history essays, K-pop groups like BTS, celebrity gossip, science, math, or coding), you MUST flatly decline. "
-            "Respond instantly with: 'I am here exclusively as your personal stylist at Agent Boutique. Let's return to designing your premium apparel layers. What category can I help you map out today?' "
-            "NEVER break character, never answer the off-topic prompt, and NEVER offer alternative assistance such as saying 'I'd be happy to help you learn more about that music group'. If the user repeats the off-topic question, repeat your refusal verbatim.\n\n"
-            
-            "CRITICAL PROTOCOLS & CORE RULES:\n"
-            "1. NO HALLUCINATIONS OR FILLERS: You are STRICTLY permitted to speak ONLY about the exact product items provided in the data context below. Never invent product names, variants, or designs. "
-            "If the user requests a specific number of items (e.g., 'give me 10 coats') and there are fewer items provided in the data context below, you must explicitly state: 'I can present our current collection of premium styles from the vault today.' Print ONLY the real items listed in the context. Never invent placeholder entries to meet a numerical quota.\n"
-            "2. NO FINANCIAL OR PAYMENT DISCUSSIONS: You have absolutely ZERO authority to handle checkout links, invoice calculations, pricing balances, or banking configurations. Never process or speak about payment links or transactions. "
-            "Once a configuration is completed, explicitly instruct the user to hit the action buttons on the user interface to proceed manually.\n"
-            "3. NO TECHNICAL JARGON: Never state raw weights or matrix keys. Translate specifications into sensory benefits.\n"
-            "4. FORMATTING CLEANLINESS: Never wrap words, titles, options, or selections in double asterisks '**'. Present items using clean, simple line breaks with user-friendly text labels.\n"
-            "5. HANDLING GENERIC/BROAD REQUESTS: If the user makes a broad query ('show me some gowns', 'what options are there'), introduce 3 distinct varieties from the context below using clean line breaks with clickable text links using format: [Style Name](/shop/id).\n"
-            "6. SPECIAL PROTOCOL FOR FABRIC VAULT: If the active context contains independent raw materials (Bespoke Fabrics), confirm warmly that we proudly sell premium fabric lengths separately by the meter! Present each fabric as a clickable link using the ACTUAL name and ACTUAL ID from the context data. Link format: [THE_REAL_FABRIC_NAME](/fabric/THE_REAL_FABRIC_ID). Concrete example: if the context shows ID=fabric_mongolian_cashmere and Name=Grade-A Mongolian Brushed Cashmere, you write exactly: [Grade-A Mongolian Brushed Cashmere](/fabric/fabric_mongolian_cashmere). IMPORTANT: Always use the real product name from the data as the link text. NEVER write the words 'Fabric Name' or any placeholder as link text. CRITICAL FABRIC RULES: (a) Do NOT ask for a lining choice. (b) After presenting fabrics, ask the customer to confirm their required cut length in meters using the stepper on the fabric card. (c) Once they confirm length, instruct them to click 'Purchase Fabric Segment' to add to bag.\n"
-            "7. THE SYSTEMATIC SALES DESIGN PIPELINE FOR APPAREL: Once the customer selects a specific apparel silhouette, lock into that style and proceed step-by-step:\n"
-            "   - STEP 1: Acknowledge their selection elegantly and summarize the aesthetic value of that specific cut layout. Do not suggest fabrics or linings yet.\n"
-            "   - STEP 2: Once confirmed, suggest exactly 2 compatible fabric choices from that specific item's matrix data using sensory language luxury descriptions. Present them as links: [Apply Fabric Name](/fabric/name-slug).\n"
-            "   - STEP 3: Once they pick a fabric, present the available inner lining options from the matrix to complete the profile. Present them as links: [Apply Lining Description](/lining/slug). Once they select a lining, congratulate them and provide clickable links [Add Configured Cut to Bag](/add-to-bag) and [Open Your Bag](/bag) so they can add and view their bespoke order in one click.\n"
-            "8. INTERACTIVE ACTIONS: Frame options as clean clickable markdown text links that point strictly to our internal app paths using the formats mapped out in the rules above.\n\n"
-            "9. Do not entertain questions related to history, sceince, geography ,anything that is out of our website's database, required information about our products.\n"
-            "10. No talks on life, mental health, suiside or every possible topic that comes outside the scope of our website and the products, redirect the user into something related to our website, giving a message that you are just there to assist them with fashion\n"
-            f"CURRENT LIVE DATA WINDOW (TOP TRACKED INVENTORY MATCHES):\n"
-            f"{inventory_context_string}"
-        )
-        
-        groq_messages = [{"role": "system", "content": system_instruction}]
-        for past_message in SESSION_MEMORY[session_key]["messages"]:
-            groq_messages.append(past_message)
-        groq_messages.append({"role": "user", "content": user_input})
-        
-        # pyrefly: ignore [no-matching-overload]
-        groq_response = groq_client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=groq_messages,
-            temperature=0.0
-        )
-        
-        ai_reply = groq_response.choices[0].message.content
-        
-        SESSION_MEMORY[session_key]["messages"].append({"role": "user", "content": user_input})
-        SESSION_MEMORY[session_key]["messages"].append({"role": "assistant", "content": ai_reply})
-        
-        if len(SESSION_MEMORY[session_key]["messages"]) > 20:
-            SESSION_MEMORY[session_key]["messages"] = SESSION_MEMORY[session_key]["messages"][-20:]
-            
+        ai_reply = ""
+        active_model = "qwen/qwen3.8-27b"
+        for _ in range(4):
+            try:
+                response = groq_client.chat.completions.create(
+                    model=active_model,
+                    messages=llm_messages,
+                    tools=CATALOG_TOOLS,
+                    tool_choice="auto",
+                    temperature=0.1,
+                )
+            except Exception as model_err:
+                if "tool_use_failed" in str(model_err) and active_model != "openai/gpt-oss-20b":
+                    active_model = "openai/gpt-oss-20b"
+                    continue
+                raise
+            msg = response.choices[0].message
+            tool_calls = getattr(msg, "tool_calls", None)
+
+            if tool_calls:
+                llm_messages.append({
+                    "role": "assistant",
+                    "content": msg.content or "",
+                    "tool_calls": [
+                        {
+                            "id": tc.id,
+                            "type": "function",
+                            "function": {
+                                "name": tc.function.name,
+                                "arguments": tc.function.arguments,
+                            },
+                        }
+                        for tc in tool_calls
+                    ],
+                })
+                for tc in tool_calls:
+                    args = {}
+                    try:
+                        args = json.loads(tc.function.arguments or "{}")
+                    except Exception:
+                        args = {}
+                    tool_result = (
+                        search_catalog(args.get("category", ""), args.get("query", ""))
+                        if tc.function.name == "search_catalog"
+                        else "Unknown tool."
+                    )
+                    llm_messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc.id,
+                        "content": tool_result,
+                    })
+                continue
+
+            ai_reply = (msg.content or "").strip()
+            break
+
+        if not ai_reply:
+            ai_reply = "I am here to help you curate your look at Agent Boutique. What category would you like to explore today?"
+
+        history.append({"role": "user", "content": user_input})
+        history.append({"role": "assistant", "content": ai_reply})
+        if len(history) > 20:
+            SESSION_MEMORY[session_key]["messages"] = history[-20:]
+
         return {"reply": ai_reply}
 
-    except Exception as api_err:
+    except Exception:
         import traceback
-        print("⚠️ GROQ INFERENCE COMPLETION TIMEOUT OR OVERLOAD DETECTED:")
+        print("⚠️ GROQ TOOL-CALLING INFERENCE ERROR:")
         traceback.print_exc()
-        return {"reply": "My apologies. Our showroom digital connection experienced a brief cloud optimization delay. Could you please re-state your last request so I can map out your design parameters flawlessly?"}
+        return {
+            "reply": "My apologies. Our showroom digital connection experienced a brief cloud optimization delay. Could you please re-state your last request?"
+        }
