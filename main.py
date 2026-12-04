@@ -340,7 +340,7 @@ MARCO_SYSTEM_PROMPT = (
     "- Once the customer picks a garment silhouette:\n"
     "  STEP 1: Acknowledge the silhouette and present 2 compatible fabrics from its Matrix as clickable links: [Apply Fabric Name](/fabric/slug).\n"
     "  STEP 2: Once they pick a fabric, present the available lining options from its Matrix as clickable links: [Apply Lining Name](/lining/slug).\n"
-    "  STEP 3: Once they pick a lining, congratulate them and provide clickable links [Add Configured Cut to Bag](/add-to-bag) and [Open Your Bag](/bag) so they can add it and check out in one click."
+    "  STEP 3: Once they pick a lining, congratulate them and provide clickable links [Add Configured Cut to Bag](/add-to-bag/exact_base_product_id) and [Open Your Bag](/bag) so they can add it and check out in one click."
 )
 
 

@@ -312,11 +312,29 @@ function App() {
     const cleanTarget = linkTarget.toLowerCase().trim();
     const cleanLabel = textLabel.toLowerCase().trim();
 
-    // 1. Add currently configured garment to bag
+    // 1. Add currently configured garment to bag (resolving from selectedProductId, link slug, or recent chat)
     if (cleanTarget.includes('add-to-bag') || cleanTarget.includes('add_to_bag') || cleanLabel.includes('add configured') || cleanLabel === 'add to bag') {
-      if (selectedProductId) {
-        handleAddToCart('apparel');
+      const slug = cleanTarget.split('/').filter(Boolean).pop() || '';
+      let resolvedId =
+        selectedProductId ||
+        catalog.find((p) => (p.base_product_id || '').toLowerCase() === slug)?.base_product_id ||
+        null;
+
+      if (!resolvedId && Array.isArray(messages)) {
+        for (let i = messages.length - 1; i >= 0 && !resolvedId; i--) {
+          const text = (messages[i].content || '').toLowerCase();
+          const byName = catalog.find((p) => p.name && text.includes(p.name.toLowerCase()));
+          if (byName) {
+            resolvedId = byName.base_product_id;
+          }
+        }
+      }
+
+      if (resolvedId) {
+        if (!selectedProductId) handleProductSelect(resolvedId);
+        handleAddToCart('apparel', null, 3, resolvedId);
       } else {
+        showToast('Select a garment silhouette first to add it to your bag', 'error');
         setIsCartOpen(true);
       }
       return;
@@ -496,17 +514,24 @@ function App() {
     await sendChatText(userText);
   };
 
-  const handleAddToCart = (type, fabricData = null, customLength = 3) => {
+  const handleAddToCart = (type, fabricData = null, customLength = 3, overrideProductId = null) => {
     if (type === 'apparel') {
-      const product = catalog.find((p) => p.base_product_id === selectedProductId);
-      if (!product) return;
+      const targetId = overrideProductId || selectedProductId;
+      const product = catalog.find((p) => p.base_product_id === targetId);
+      if (!product) {
+        showToast('Could not locate garment in catalog', 'error');
+        return;
+      }
+      const matrix = parseMatrix(product.customization_matrix);
+      const chosenFabric = activeFabric || matrix.fabrics?.[0] || null;
+      const chosenLining = activeLining || matrix.lining_options?.[0] || "Standard Unlined Layout";
 
       setCart((prevCart) => {
         const existingIndex = prevCart.findIndex(
           (item) =>
             item.id === product.base_product_id &&
-            item.fabric?.name === activeFabric?.name &&
-            item.lining === activeLining
+            item.fabric?.name === chosenFabric?.name &&
+            item.lining === chosenLining
         );
         if (existingIndex > -1) {
           const updated = [...prevCart];
@@ -523,8 +548,8 @@ function App() {
             id: product.base_product_id,
             name: product.name,
             category: product.category,
-            fabric: activeFabric,
-            lining: activeLining,
+            fabric: chosenFabric,
+            lining: chosenLining,
             quantity: 1,
             price: "$1,499"
           }
