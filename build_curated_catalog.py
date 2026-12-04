@@ -384,27 +384,106 @@ FABRIC_FINISHES = ["Raw Mill Cut", "Pre-Steamed & Shrunk", "Sanforized Tailor Pr
 
 
 def build_catalog():
-    products = []
+    orig_path = os.path.join(os.path.dirname(__file__), "original_products.json")
+    originals = []
+    if os.path.exists(orig_path):
+        with open(orig_path, "r", encoding="utf-8-sig") as f:
+            originals = json.load(f)
 
-    # 1. Generate 75 products for each of the 8 apparel categories (8 * 75 = 600)
+    products = []
+    seen_names_by_cat = {}
+
+    # 1. Preserve & enrich ALL original items from original_products.json
+    for idx, orig in enumerate(originals):
+        cat = orig["category"]
+        seen_names_by_cat.setdefault(cat, set()).add(orig["name"].lower())
+        orig_matrix = orig.get("customization_matrix") or {}
+        if isinstance(orig_matrix, str):
+            try:
+                orig_matrix = json.loads(orig_matrix)
+            except Exception:
+                orig_matrix = {}
+
+        colors = COLOR_POOLS.get(cat, COLOR_POOLS["Gowns"])
+        rot_colors = [colors[(idx + j) % len(colors)] for j in range(min(6, len(colors)))]
+        card_img = orig.get("image_url") or rot_colors[0].get("image", CATEGORY_IMAGES.get(cat, "/collections/gowns.jpg"))
+
+        if cat == "Bespoke Fabrics":
+            ppm = orig_matrix.get("price_per_meter") or (95 + (idx % 7) * 20)
+            enriched_matrix = {
+                "base_price": ppm,
+                "price_per_meter": ppm,
+                "weight_gsm": orig_matrix.get("weight_gsm", "240g/m"),
+                "weave_texture": orig_matrix.get("weave_texture", "Fine mill-woven bespoke textile"),
+                "use_case": orig_matrix.get("use_case", "Bespoke Tailoring & Couture"),
+                "min_cut_length_meters": orig_matrix.get("min_cut_length_meters", 2),
+                "colors": rot_colors,
+            }
+        else:
+            cat_fabrics = FABRIC_POOLS.get(cat, FABRIC_POOLS["Gowns"])
+            orig_fabrics = orig_matrix.get("fabrics") if isinstance(orig_matrix.get("fabrics"), list) else []
+            merged_fabrics = list(orig_fabrics)
+            existing_fab_names = {f.get("name", "").lower() for f in merged_fabrics if isinstance(f, dict)}
+            for j in range(len(cat_fabrics)):
+                cand = cat_fabrics[(idx + j) % len(cat_fabrics)]
+                if cand["name"].lower() not in existing_fab_names:
+                    merged_fabrics.append(cand)
+                    existing_fab_names.add(cand["name"].lower())
+                if len(merged_fabrics) >= 5:
+                    break
+
+            cat_linings = LINING_POOLS.get(cat, LINING_POOLS["Gowns"])
+            orig_linings = orig_matrix.get("lining_options") if isinstance(orig_matrix.get("lining_options"), list) else []
+            merged_linings = list(orig_linings)
+            existing_lin = {l.lower() for l in merged_linings}
+            for j in range(len(cat_linings)):
+                cand_l = cat_linings[(idx + j) % len(cat_linings)]
+                if cand_l.lower() not in existing_lin:
+                    merged_linings.append(cand_l)
+                    existing_lin.add(cand_l.lower())
+
+            base_sil_price = SILHOUETTES.get(cat, [("Base", "", 1500)])[idx % len(SILHOUETTES.get(cat, [("Base", "", 1500)]))][2]
+            enriched_matrix = {
+                "base_price": orig_matrix.get("base_price") or base_sil_price,
+                "colors": rot_colors,
+                "fabrics": merged_fabrics,
+                "lining_options": merged_linings,
+            }
+
+        products.append({
+            "base_product_id": orig["base_product_id"],
+            "name": orig["name"],
+            "category": cat,
+            "description": orig.get("description", ""),
+            "image_url": card_img,
+            "customization_matrix": enriched_matrix,
+        })
+
+    # 2. Top up each of the 8 apparel categories to 75 items
     for category, base_silhouettes in SILHOUETTES.items():
         colors = COLOR_POOLS[category]
         fabrics = FABRIC_POOLS[category]
         linings = LINING_POOLS[category]
         img = CATEGORY_IMAGES[category]
         cat_slug = category.lower().replace(" - ", "_").replace(" ", "_")
+        existing_count = sum(1 for p in products if p["category"] == category)
+        cat_seen = seen_names_by_cat.setdefault(category, set())
 
         idx_counter = 1
         for ed_name, price_mult in FABRIC_EDITION_PREFIXES:
             for sil_idx, (sil_name, sil_desc, base_price) in enumerate(base_silhouettes):
-                pid = f"prod_{cat_slug}_{idx_counter:03d}"
-                # Rotate fabrics, linings, and colors so every variant has a distinct combination
+                if existing_count >= 75:
+                    break
+                full_name = f"{ed_name} {sil_name}"
+                if full_name.lower() in cat_seen:
+                    continue
+                cat_seen.add(full_name.lower())
+                pid = f"prod_{cat_slug}_gen_{idx_counter:03d}"
                 rot_fabrics = [fabrics[(sil_idx + j) % len(fabrics)] for j in range(min(5, len(fabrics)))]
                 rot_linings = [linings[(sil_idx + j) % len(linings)] for j in range(len(linings))]
-                rot_colors = [colors[(sil_idx + j) % len(colors)] for j in range(min(6, len(colors)))]
+                rot_colors = [colors[(sil_idx + idx_counter + j) % len(colors)] for j in range(min(6, len(colors)))]
                 price = int(round((base_price * price_mult) / 10.0) * 10)
 
-                full_name = f"{ed_name} {sil_name}"
                 lead_fabric = rot_fabrics[0]["name"]
                 lead_color = rot_colors[0]["name"]
                 card_img = rot_colors[0].get("image", img)
@@ -428,16 +507,26 @@ def build_catalog():
                     },
                 })
                 idx_counter += 1
+                existing_count += 1
+            if existing_count >= 75:
+                break
 
-    # 2. Generate 75 products for Bespoke Fabrics (15 mills * 5 finishes = 75) -> Total = 675
+    # 3. Top up Bespoke Fabrics to 75 items
     fab_colors = COLOR_POOLS["Bespoke Fabrics"]
+    fab_existing = sum(1 for p in products if p["category"] == "Bespoke Fabrics")
+    fab_seen = seen_names_by_cat.setdefault("Bespoke Fabrics", set())
     fab_idx = 1
     for fin_idx, finish in enumerate(FABRIC_FINISHES):
         for m_idx, (f_name, gsm, texture, use_case, ppm) in enumerate(FABRIC_VAULT_NAMES):
-            pid = f"fabric_{fab_idx:03d}"
+            if fab_existing >= 75:
+                break
+            full_name = f"{f_name} ({finish})"
+            if full_name.lower() in fab_seen:
+                continue
+            fab_seen.add(full_name.lower())
+            pid = f"fabric_gen_{fab_idx:03d}"
             price_m = int(round(ppm * (1.0 + 0.06 * fin_idx)))
             rot_colors = [fab_colors[(m_idx + j) % len(fab_colors)] for j in range(5)]
-            full_name = f"{f_name} ({finish})"
             products.append({
                 "base_product_id": pid,
                 "name": full_name,
@@ -458,6 +547,9 @@ def build_catalog():
                 },
             })
             fab_idx += 1
+            fab_existing += 1
+        if fab_existing >= 75:
+            break
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(products, f, indent=2, ensure_ascii=False)
