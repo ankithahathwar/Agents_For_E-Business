@@ -82,7 +82,14 @@ CREATE TABLE IF NOT EXISTS orders (
 ---
 
 ## Offline RAG Evaluation (`evaluate_rag.py`)
-`evaluate_rag.py` is a standalone offline benchmark suite (not imported by `main.py` at runtime) that evaluates retrieval, groundedness, answer relevancy, clarification, and firewall refusal across a 22-case golden dataset.
+`evaluate_rag.py` is a standalone offline benchmark suite (not imported by `main.py` at runtime) that evaluates retrieval, groundedness, answer relevancy, clarification, and firewall refusal across a 22-case golden dataset against the live `/api/chat` endpoint.
+
+### Latest Live Evaluation Results (`173` products)
+- **Total Tests Run:** `22` (`13` retrieval | `3` clarification | `6` firewall)
+- **Comprehensive System Accuracy:** **`86.36%`** (`19/22` passed)
+- **Avg Groundedness Score:** **`1.00 / 1.0`** (Faithfulness — no hallucinations)
+- **Avg Answer Relevancy:** **`1.00 / 1.0`**
+- **Avg Clarification Score:** **`1.00 / 1.0`** (`3/3` asked Men's vs. Women's)
 
 ---
 
