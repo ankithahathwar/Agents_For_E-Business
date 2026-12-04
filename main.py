@@ -47,8 +47,6 @@ class OrderItem(BaseModel):
     # pyrefly: ignore [bad-assignment, bad-index]
     fabric: dict = None
     # pyrefly: ignore [bad-assignment, bad-index]
-    color: str = None
-    # pyrefly: ignore [bad-assignment, bad-index]
     lining: str = None
     # pyrefly: ignore [bad-assignment, bad-index]
     length: float = None
@@ -109,7 +107,12 @@ def get_all_products():
         conn.close()
         return products
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database catalog pull failure: {str(e)}")
+        print(f"⚠️ PostgreSQL catalog pull failed ({e}); serving local products.json fallback.")
+        try:
+            with open(os.path.join(os.path.dirname(__file__), "products.json"), "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as json_err:
+            raise HTTPException(status_code=500, detail=f"Database catalog pull failure: {str(e)} / {str(json_err)}")
 
 # =====================================================================
 # ROUTE 2: PERSISTENT TRANSACTION TRANSACTION COMMIT CAPABILITY
@@ -340,9 +343,9 @@ MARCO_SYSTEM_PROMPT = (
     "  [Choose Option 1: Exact Product 1 Name](/choose/id_1) [Choose Option 2: Exact Product 2 Name](/choose/id_2) [Choose Option 3: Exact Product 3 Name](/choose/id_3)\n"
     "- For Bespoke Fabrics (sold by the meter), link each as [Exact Fabric Name](/fabric/exact_base_product_id) and ask them to set the cut length in meters and click 'Add Fabric'. Do NOT ask for a lining on raw fabrics.\n"
     "- Once the customer picks a garment silhouette:\n"
-    "  STEP 1: Acknowledge the silhouette, mention its base price and available colorways from its Matrix, and present 2 compatible fabrics as clickable links: [Apply Fabric Name](/fabric/slug).\n"
-    "  STEP 2: Once they pick a fabric, present the available lining/finishing options from its Matrix as clickable links: [Apply Lining Name](/lining/slug).\n"
-    "  STEP 3: Once they pick a lining/finish, congratulate them and provide clickable links [Add Configured Cut to Bag](/add-to-bag/exact_base_product_id) and [Open Your Bag](/bag) so they can add it and check out in one click."
+    "  STEP 1: Acknowledge the silhouette and present 2 compatible fabrics from its Matrix as clickable links: [Apply Fabric Name](/fabric/slug).\n"
+    "  STEP 2: Once they pick a fabric, present the available lining options from its Matrix as clickable links: [Apply Lining Name](/lining/slug).\n"
+    "  STEP 3: Once they pick a lining, congratulate them and provide clickable links [Add Configured Cut to Bag](/add-to-bag/exact_base_product_id) and [Open Your Bag](/bag) so they can add it and check out in one click."
 )
 
 
