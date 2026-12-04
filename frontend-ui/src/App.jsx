@@ -167,7 +167,9 @@ function App() {
   // Customization Configuration States
   const [activeFabric, setActiveFabric] = useState(null);
   const [activeLining, setActiveLining] = useState(null);
+  const [activeColor, setActiveColor] = useState(null);
   const [highlightedFabricId, setHighlightedFabricId] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(24);
 
   // Cart & Notification States
   const [cart, setCart] = useState([]);
@@ -295,6 +297,8 @@ function App() {
     }
   };
 
+  const formatPrice = (val) => (val ? `$${Number(val).toLocaleString()}` : '$1,499');
+
   const handleProductSelect = (productId) => {
     const product = catalog.find((p) => p.base_product_id === productId);
     if (product) {
@@ -303,6 +307,7 @@ function App() {
       setFilteredCategory(product.category);
       setActiveFabric(matrix.fabrics?.[0] || null);
       setActiveLining(matrix.lining_options?.[0] || "Standard Unlined Layout");
+      setActiveColor(matrix.colors?.[0] || null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -525,13 +530,16 @@ function App() {
       const matrix = parseMatrix(product.customization_matrix);
       const chosenFabric = activeFabric || matrix.fabrics?.[0] || null;
       const chosenLining = activeLining || matrix.lining_options?.[0] || "Standard Unlined Layout";
+      const chosenColor = activeColor?.name || matrix.colors?.[0]?.name || null;
+      const itemPrice = formatPrice(matrix.base_price);
 
       setCart((prevCart) => {
         const existingIndex = prevCart.findIndex(
           (item) =>
             item.id === product.base_product_id &&
             item.fabric?.name === chosenFabric?.name &&
-            item.lining === chosenLining
+            item.lining === chosenLining &&
+            item.color === chosenColor
         );
         if (existingIndex > -1) {
           const updated = [...prevCart];
@@ -549,9 +557,10 @@ function App() {
             name: product.name,
             category: product.category,
             fabric: chosenFabric,
+            color: chosenColor,
             lining: chosenLining,
             quantity: 1,
-            price: "$1,499"
+            price: itemPrice
           }
         ];
       });
@@ -712,6 +721,7 @@ function App() {
     setFilteredCategory(cat);
     setSelectedProductId(null);
     setHighlightedFabricId(null);
+    setVisibleCount(24);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -855,6 +865,15 @@ function App() {
                 <p className="description-text">{selectedProduct.description}</p>
 
                 <div className="floating-spec-summary">
+                  {activeColor && (
+                    <div className="spec-row">
+                      <span className="spec-label">Colorway</span>
+                      <strong className="spec-value spec-color-pill">
+                        <span className="spec-color-dot" style={{ backgroundColor: activeColor.hex }} />
+                        {activeColor.name}
+                      </strong>
+                    </div>
+                  )}
                   <div className="spec-row">
                     <span className="spec-label">Foundation Fabric</span>
                     <strong className="spec-value accent">
@@ -862,15 +881,40 @@ function App() {
                     </strong>
                   </div>
                   <div className="spec-row">
-                    <span className="spec-label">Inner Lining</span>
-                    <strong className="spec-value">{activeLining || 'Standard Lining'}</strong>
+                    <span className="spec-label">
+                      {selectedProduct.category === 'Sarees' || selectedProduct.category?.includes('Scarfs')
+                        ? 'Finish / Drape'
+                        : 'Inner Lining'}
+                    </span>
+                    <strong className="spec-value">{activeLining || 'Standard Finish'}</strong>
                   </div>
                 </div>
+
+                {activeMatrix?.colors?.length > 0 && (
+                  <div className="color-picker-block">
+                    <span className="color-picker-label">Select Colorway</span>
+                    <div className="color-swatch-row">
+                      {activeMatrix.colors.map((c, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          className={`color-swatch-btn ${activeColor?.name === c.name ? 'active' : ''}`}
+                          onClick={() => setActiveColor(c)}
+                          title={c.name}
+                          aria-label={`Select color ${c.name}`}
+                        >
+                          <span className="color-circle" style={{ backgroundColor: c.hex }} />
+                          <span className="color-name">{c.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="detail-cta-row">
                   <div className="price-display">
                     <span className="price-caption">Bespoke Fitting</span>
-                    <span className="price-figure">$1,499</span>
+                    <span className="price-figure">{formatPrice(activeMatrix?.base_price)}</span>
                   </div>
                   <button
                     type="button"
@@ -917,8 +961,16 @@ function App() {
             {activeMatrix?.lining_options?.length > 0 && (
               <div className="customization-section">
                 <div className="section-heading">
-                  <h2>Inner Haberdashery Lining</h2>
-                  <p>Choose the interior finish for comfort and drape</p>
+                  <h2>
+                    {selectedProduct.category === 'Sarees' || selectedProduct.category?.includes('Scarfs')
+                      ? 'Drape & Finishing Options'
+                      : 'Inner Haberdashery Lining'}
+                  </h2>
+                  <p>
+                    {selectedProduct.category === 'Sarees' || selectedProduct.category?.includes('Scarfs')
+                      ? 'Select hand-finishing and accompanying drape details'
+                      : 'Choose the interior finish for comfort and drape'}
+                  </p>
                 </div>
                 <div className="lining-selection-row">
                   {activeMatrix.lining_options.map((lining, idx) => (
@@ -1017,36 +1069,59 @@ function App() {
                   </button>
                 </div>
               ) : (
-                <div className="catalog-grid-layout">
-                  {visibleProducts.map((product) => (
-                    <article
-                      key={product.base_product_id}
-                      className="floating-catalog-card"
-                      onClick={() => {
-                        if (product.category === 'Bespoke Fabrics') {
-                          setFilteredCategory('Bespoke Fabrics');
-                          setHighlightedFabricId(product.base_product_id);
-                          setSelectedProductId(null);
-                        } else {
-                          handleProductSelect(product.base_product_id);
-                        }
-                      }}
-                    >
-                      <div className="img-wrapper">
-                        <img
-                          src={product.image_url || getImagePlaceholder(product.name, product.category)}
-                          alt={product.name}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      <div className="card-meta">
-                        <h3>{product.name}</h3>
-                        <span className="category-subtext">{product.category}</span>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                <>
+                  <div className="catalog-grid-layout">
+                    {visibleProducts.slice(0, visibleCount).map((product) => {
+                      const cardMatrix = parseMatrix(product.customization_matrix);
+                      return (
+                        <article
+                          key={product.base_product_id}
+                          className="floating-catalog-card"
+                          onClick={() => {
+                            if (product.category === 'Bespoke Fabrics') {
+                              setFilteredCategory('Bespoke Fabrics');
+                              setHighlightedFabricId(product.base_product_id);
+                              setSelectedProductId(null);
+                            } else {
+                              handleProductSelect(product.base_product_id);
+                            }
+                          }}
+                        >
+                          <div className="img-wrapper">
+                            <img
+                              src={product.image_url || getImagePlaceholder(product.name, product.category)}
+                              alt={product.name}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </div>
+                          <div className="card-meta">
+                            <div className="card-title-price-row">
+                              <h3>{product.name}</h3>
+                              <span className="card-price-tag">
+                                {product.category === 'Bespoke Fabrics'
+                                  ? `${formatPrice(cardMatrix.price_per_meter || cardMatrix.base_price)}/m`
+                                  : formatPrice(cardMatrix.base_price)}
+                              </span>
+                            </div>
+                            <span className="category-subtext">{product.category}</span>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  {visibleProducts.length > visibleCount && (
+                    <div className="load-more-wrap">
+                      <button
+                        type="button"
+                        className="maison-float-chip"
+                        onClick={() => setVisibleCount((c) => c + 24)}
+                      >
+                        Show More ({visibleProducts.length - visibleCount} remaining)
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </section>
           )
@@ -1383,6 +1458,11 @@ function App() {
                             {item.name} <span className="qty-tag">×{item.quantity}</span>
                           </h4>
                           <span className="category-subtext">{item.category}</span>
+                          {item.color && (
+                            <p className="cart-spec-note">
+                              Color: <span>{item.color}</span>
+                            </p>
+                          )}
                           <p className="cart-spec-note">
                             Fabric: <span>{item.fabric?.name}</span>
                           </p>
