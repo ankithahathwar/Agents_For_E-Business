@@ -359,8 +359,10 @@ def handle_concierge_chat(payload: ChatRequest):
 
     try:
         ai_reply = ""
-        active_model = "qwen/qwen3.8-27b"
-        for _ in range(4):
+        model_chain = ["qwen/qwen3.8-27b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]
+        model_idx = 0
+        for _ in range(6):
+            active_model = model_chain[model_idx]
             try:
                 response = groq_client.chat.completions.create(
                     model=active_model,
@@ -368,10 +370,17 @@ def handle_concierge_chat(payload: ChatRequest):
                     tools=CATALOG_TOOLS,
                     tool_choice="auto",
                     temperature=0.1,
+                    max_tokens=700,
                 )
             except Exception as model_err:
-                if "tool_use_failed" in str(model_err) and active_model != "openai/gpt-oss-20b":
-                    active_model = "openai/gpt-oss-20b"
+                err_str = str(model_err).lower()
+                recoverable = any(
+                    k in err_str
+                    for k in ("429", "rate_limit", "tool_use_failed", "model_not_found", "overloaded")
+                )
+                if recoverable and model_idx + 1 < len(model_chain):
+                    model_idx += 1
+                    print(f"⚠️ Switching Groq model {active_model} -> {model_chain[model_idx]} due to: {err_str[:120]}")
                     continue
                 raise
             msg = response.choices[0].message
