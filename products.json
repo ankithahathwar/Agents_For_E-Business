@@ -85,7 +85,7 @@
     "name": "Windsor",
     "category": "Suits - Men",
     "description": "A premium variety garment from our signature Suits - Men collection, specifically curated under the variant title 'Windsor'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-men-navy.jpg",
+    "image_url": "/collections/suits-men.jpg",
     "customization_matrix": {
       "base_price": 1680,
       "colors": [
@@ -409,7 +409,7 @@
     "name": "Tuscany",
     "category": "Suits - Men",
     "description": "A premium variety garment from our signature Suits - Men collection, specifically curated under the variant title 'Tuscany'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-men-navy.jpg",
+    "image_url": "/collections/suits-men.jpg",
     "customization_matrix": {
       "base_price": 1590,
       "colors": [
@@ -490,7 +490,7 @@
     "name": "Riviera",
     "category": "Suits - Men",
     "description": "A premium variety garment from our signature Suits - Men collection, specifically curated under the variant title 'Riviera'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-men-navy.jpg",
+    "image_url": "/collections/suits-men.jpg",
     "customization_matrix": {
       "base_price": 1890,
       "colors": [
@@ -733,7 +733,7 @@
     "name": "Augusta",
     "category": "Suits - Men",
     "description": "A premium variety garment from our signature Suits - Men collection, specifically curated under the variant title 'Augusta'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-men-navy.jpg",
+    "image_url": "/collections/suits-men.jpg",
     "customization_matrix": {
       "base_price": 1640,
       "colors": [
@@ -1057,7 +1057,7 @@
     "name": "Sartorial",
     "category": "Suits - Men",
     "description": "A premium variety garment from our signature Suits - Men collection, specifically curated under the variant title 'Sartorial'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-men-navy.jpg",
+    "image_url": "/collections/suits-men.jpg",
     "customization_matrix": {
       "base_price": 1860,
       "colors": [
@@ -1138,7 +1138,7 @@
     "name": "Bespoke Royal",
     "category": "Suits - Men",
     "description": "A premium variety garment from our signature Suits - Men collection, specifically curated under the variant title 'Bespoke Royal'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-men-navy.jpg",
+    "image_url": "/collections/suits-men.jpg",
     "customization_matrix": {
       "base_price": 2190,
       "colors": [
@@ -1381,7 +1381,7 @@
     "name": "Oxford",
     "category": "Suits - Men",
     "description": "A premium variety garment from our signature Suits - Men collection, specifically curated under the variant title 'Oxford'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-men-navy.jpg",
+    "image_url": "/collections/suits-men.jpg",
     "customization_matrix": {
       "base_price": 2150,
       "colors": [
@@ -1624,7 +1624,7 @@
     "name": "Empress Slim",
     "category": "Suits - Women",
     "description": "A premium variety garment from our signature Suits - Women collection, specifically curated under the variant title 'Empress Slim'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-women-blush.jpg",
+    "image_url": "/collections/suits-women.jpg",
     "customization_matrix": {
       "base_price": 1620,
       "colors": [
@@ -1786,7 +1786,7 @@
     "name": "Belvedere",
     "category": "Suits - Women",
     "description": "A premium variety garment from our signature Suits - Women collection, specifically curated under the variant title 'Belvedere'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-women-blush.jpg",
+    "image_url": "/collections/suits-women.jpg",
     "customization_matrix": {
       "base_price": 1840,
       "colors": [
@@ -2191,7 +2191,7 @@
     "name": "Soho Tuxedo",
     "category": "Suits - Women",
     "description": "A premium variety garment from our signature Suits - Women collection, specifically curated under the variant title 'Soho Tuxedo'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-women-blush.jpg",
+    "image_url": "/collections/suits-women.jpg",
     "customization_matrix": {
       "base_price": 1540,
       "colors": [
@@ -2272,7 +2272,7 @@
     "name": "Palazzo Fluid",
     "category": "Suits - Women",
     "description": "A premium variety garment from our signature Suits - Women collection, specifically curated under the variant title 'Palazzo Fluid'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-women-blush.jpg",
+    "image_url": "/collections/suits-women.jpg",
     "customization_matrix": {
       "base_price": 2050,
       "colors": [
@@ -2434,7 +2434,7 @@
     "name": "Biella Tweed",
     "category": "Suits - Women",
     "description": "A premium variety garment from our signature Suits - Women collection, specifically curated under the variant title 'Biella Tweed'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-women-blush.jpg",
+    "image_url": "/collections/suits-women.jpg",
     "customization_matrix": {
       "base_price": 1890,
       "colors": [
@@ -2839,7 +2839,7 @@
     "name": "Tribeca Linen",
     "category": "Suits - Women",
     "description": "A premium variety garment from our signature Suits - Women collection, specifically curated under the variant title 'Tribeca Linen'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-women-blush.jpg",
+    "image_url": "/collections/suits-women.jpg",
     "customization_matrix": {
       "base_price": 1620,
       "colors": [
@@ -2920,7 +2920,7 @@
     "name": "Mayfair Tailored",
     "category": "Suits - Women",
     "description": "A premium variety garment from our signature Suits - Women collection, specifically curated under the variant title 'Mayfair Tailored'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-women-blush.jpg",
+    "image_url": "/collections/suits-women.jpg",
     "customization_matrix": {
       "base_price": 1390,
       "colors": [
@@ -3082,7 +3082,7 @@
     "name": "Kensington Classic",
     "category": "Suits - Women",
     "description": "A premium variety garment from our signature Suits - Women collection, specifically curated under the variant title 'Kensington Classic'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/suits-women-blush.jpg",
+    "image_url": "/collections/suits-women.jpg",
     "customization_matrix": {
       "base_price": 1650,
       "colors": [
@@ -3244,7 +3244,7 @@
     "name": "Chantilly Bridal",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Chantilly Bridal'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-ivory.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2420,
       "colors": [
@@ -3326,7 +3326,7 @@
     "name": "Ethereal Silk Chiffon",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Ethereal Silk Chiffon'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-ivory.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 1680,
       "colors": [
@@ -3408,7 +3408,7 @@
     "name": "Duchess Satin Ballgown",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Duchess Satin Ballgown'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-sapphire.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 1720,
       "colors": [
@@ -3654,7 +3654,7 @@
     "name": "Minimalist Slip",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Minimalist Slip'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-ivory.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2450,
       "colors": [
@@ -3736,7 +3736,7 @@
     "name": "Empress Column",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Empress Column'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-emerald.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2890,
       "colors": [
@@ -3818,7 +3818,7 @@
     "name": "Aurora Off-Shoulder",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Aurora Off-Shoulder'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-sapphire.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2250,
       "colors": [
@@ -3900,7 +3900,7 @@
     "name": "Cinderella Tulle",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Cinderella Tulle'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-ivory.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2600,
       "colors": [
@@ -3982,7 +3982,7 @@
     "name": "Versailles Pleated",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Versailles Pleated'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-ivory.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2380,
       "colors": [
@@ -4064,7 +4064,7 @@
     "name": "Monaco Slit",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Monaco Slit'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-sapphire.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 1980,
       "colors": [
@@ -4310,7 +4310,7 @@
     "name": "Midnight Starfall",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Midnight Starfall'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-ivory.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2150,
       "colors": [
@@ -4392,7 +4392,7 @@
     "name": "Crimson Rose Corset",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Crimson Rose Corset'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-emerald.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2540,
       "colors": [
@@ -4474,7 +4474,7 @@
     "name": "Noir Asymmetrical",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Noir Asymmetrical'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-sapphire.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2420,
       "colors": [
@@ -4556,7 +4556,7 @@
     "name": "Opulent Opera Hem",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Opulent Opera Hem'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-ivory.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 1680,
       "colors": [
@@ -4638,7 +4638,7 @@
     "name": "Regal High-Neck",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Regal High-Neck'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-ivory.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 1720,
       "colors": [
@@ -4720,7 +4720,7 @@
     "name": "Seraphina Tiered",
     "category": "Gowns",
     "description": "A premium variety garment from our signature Gowns collection, specifically curated under the variant title 'Seraphina Tiered'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/gowns-sapphire.jpg",
+    "image_url": "/collections/gowns.jpg",
     "customization_matrix": {
       "base_price": 2090,
       "colors": [
@@ -4884,7 +4884,7 @@
     "name": "Kanchipuram Vivah Silk",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Kanchipuram Vivah Silk'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-ivory.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 1450,
       "colors": [
@@ -4965,7 +4965,7 @@
     "name": "Banarasi Shikargah Brocade",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Banarasi Shikargah Brocade'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-teal.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 1380,
       "colors": [
@@ -5046,7 +5046,7 @@
     "name": "Royal Paithani Heirloom",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Royal Paithani Heirloom'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-teal.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 2290,
       "colors": [
@@ -5127,7 +5127,7 @@
     "name": "Chanderi Kora Lattice",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Chanderi Kora Lattice'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-ivory.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 1950,
       "colors": [
@@ -5289,7 +5289,7 @@
     "name": "Matka Silk Professional",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Matka Silk Professional'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-ivory.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 740,
       "colors": [
@@ -5370,7 +5370,7 @@
     "name": "Crimson Sangeet Georgette",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Crimson Sangeet Georgette'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-teal.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 1620,
       "colors": [
@@ -5532,7 +5532,7 @@
     "name": "Mysore Crepe Traditional",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Mysore Crepe Traditional'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-ivory.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 1320,
       "colors": [
@@ -5613,7 +5613,7 @@
     "name": "Tussar Hand-Block Print",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Tussar Hand-Block Print'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-teal.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 980,
       "colors": [
@@ -5694,7 +5694,7 @@
     "name": "Jamdani Heritage Muslin",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Jamdani Heritage Muslin'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-teal.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 1540,
       "colors": [
@@ -5775,7 +5775,7 @@
     "name": "Patola Ikat Double",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Patola Ikat Double'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-ivory.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 890,
       "colors": [
@@ -5937,7 +5937,7 @@
     "name": "Kinnari Crimson Saree",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Kinnari Crimson Saree'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-ivory.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 560,
       "colors": [
@@ -6018,7 +6018,7 @@
     "name": "Classic Corporate Silk",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Classic Corporate Silk'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-teal.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 520,
       "colors": [
@@ -6180,7 +6180,7 @@
     "name": "Haldi Mustard Satin",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Haldi Mustard Satin'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-ivory.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 1380,
       "colors": [
@@ -6261,7 +6261,7 @@
     "name": "Mehendi Olive Drape",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Mehendi Olive Drape'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-teal.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 2290,
       "colors": [
@@ -6342,7 +6342,7 @@
     "name": "Temple Border Silk",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Temple Border Silk'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-teal.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 1950,
       "colors": [
@@ -6423,7 +6423,7 @@
     "name": "Contemporary Fusion Scallop",
     "category": "Sarees",
     "description": "A premium variety garment from our signature Sarees collection, specifically curated under the variant title 'Contemporary Fusion Scallop'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/sarees-ivory.jpg",
+    "image_url": "/collections/sarees.jpg",
     "customization_matrix": {
       "base_price": 680,
       "colors": [
@@ -6504,7 +6504,7 @@
     "name": "Double-Breasted Cashmere Overcoat",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Double-Breasted Cashmere Overcoat'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 1690,
       "colors": [
@@ -6744,7 +6744,7 @@
     "name": "Peacoat Utility",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Peacoat Utility'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 1540,
       "colors": [
@@ -6904,7 +6904,7 @@
     "name": "Duffle Hooded Horn",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Duffle Hooded Horn'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 1490,
       "colors": [
@@ -6984,7 +6984,7 @@
     "name": "Ulster Heavy Guard",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Ulster Heavy Guard'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 2450,
       "colors": [
@@ -7064,7 +7064,7 @@
     "name": "Macintosh Rainproof",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Macintosh Rainproof'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 1580,
       "colors": [
@@ -7304,7 +7304,7 @@
     "name": "Cortina Ski Shearling",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Cortina Ski Shearling'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 1980,
       "colors": [
@@ -7464,7 +7464,7 @@
     "name": "Steward Slim Epsom",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Steward Slim Epsom'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 1840,
       "colors": [
@@ -7544,7 +7544,7 @@
     "name": "Palermo Camel Hair",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Palermo Camel Hair'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 1790,
       "colors": [
@@ -7624,7 +7624,7 @@
     "name": "Bologna Belted Wrap",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Bologna Belted Wrap'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 2380,
       "colors": [
@@ -7864,7 +7864,7 @@
     "name": "Manchester Harrington Plaid",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Manchester Harrington Plaid'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 1750,
       "colors": [
@@ -8024,7 +8024,7 @@
     "name": "Nordic Sub-Zero Parka",
     "category": "Coats - Men",
     "description": "A premium variety garment from our signature Coats - Men collection, specifically curated under the variant title 'Nordic Sub-Zero Parka'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-men-charcoal.jpg",
+    "image_url": "/collections/coats-men.jpg",
     "customization_matrix": {
       "base_price": 2080,
       "colors": [
@@ -8104,7 +8104,7 @@
     "name": "Milano Cashmere Wrap",
     "category": "Coats - Women",
     "description": "A premium variety garment from our signature Coats - Women collection, specifically curated under the variant title 'Milano Cashmere Wrap'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-women-sage.jpg",
+    "image_url": "/collections/coats-women.jpg",
     "customization_matrix": {
       "base_price": 1820,
       "colors": [
@@ -8264,7 +8264,7 @@
     "name": "Tweed Bouclé Heritage",
     "category": "Coats - Women",
     "description": "A premium variety garment from our signature Coats - Women collection, specifically curated under the variant title 'Tweed Bouclé Heritage'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-women-sage.jpg",
+    "image_url": "/collections/coats-women.jpg",
     "customization_matrix": {
       "base_price": 1860,
       "colors": [
@@ -8424,7 +8424,7 @@
     "name": "Capri Swing Duster",
     "category": "Coats - Women",
     "description": "A premium variety garment from our signature Coats - Women collection, specifically curated under the variant title 'Capri Swing Duster'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-women-sage.jpg",
+    "image_url": "/collections/coats-women.jpg",
     "customization_matrix": {
       "base_price": 2490,
       "colors": [
@@ -8664,7 +8664,7 @@
     "name": "Cape Coat Dramatic",
     "category": "Coats - Women",
     "description": "A premium variety garment from our signature Coats - Women collection, specifically curated under the variant title 'Cape Coat Dramatic'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-women-sage.jpg",
+    "image_url": "/collections/coats-women.jpg",
     "customization_matrix": {
       "base_price": 1950,
       "colors": [
@@ -8824,7 +8824,7 @@
     "name": "St. Moritz Down-Filled",
     "category": "Coats - Women",
     "description": "A premium variety garment from our signature Coats - Women collection, specifically curated under the variant title 'St. Moritz Down-Filled'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-women-sage.jpg",
+    "image_url": "/collections/coats-women.jpg",
     "customization_matrix": {
       "base_price": 1740,
       "colors": [
@@ -8984,7 +8984,7 @@
     "name": "Sienna Shearling Luxe",
     "category": "Coats - Women",
     "description": "A premium variety garment from our signature Coats - Women collection, specifically curated under the variant title 'Sienna Shearling Luxe'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-women-sage.jpg",
+    "image_url": "/collections/coats-women.jpg",
     "customization_matrix": {
       "base_price": 2120,
       "colors": [
@@ -9224,7 +9224,7 @@
     "name": "Bordeaux Velvet Duster",
     "category": "Coats - Women",
     "description": "A premium variety garment from our signature Coats - Women collection, specifically curated under the variant title 'Bordeaux Velvet Duster'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-women-sage.jpg",
+    "image_url": "/collections/coats-women.jpg",
     "customization_matrix": {
       "base_price": 1690,
       "colors": [
@@ -9384,7 +9384,7 @@
     "name": "Monaco Evening Opera",
     "category": "Coats - Women",
     "description": "A premium variety garment from our signature Coats - Women collection, specifically curated under the variant title 'Monaco Evening Opera'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-women-sage.jpg",
+    "image_url": "/collections/coats-women.jpg",
     "customization_matrix": {
       "base_price": 1940,
       "colors": [
@@ -9544,7 +9544,7 @@
     "name": "Belgravia Fur-Trimmed",
     "category": "Coats - Women",
     "description": "A premium variety garment from our signature Coats - Women collection, specifically curated under the variant title 'Belgravia Fur-Trimmed'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/coats-women-sage.jpg",
+    "image_url": "/collections/coats-women.jpg",
     "customization_matrix": {
       "base_price": 1640,
       "colors": [
@@ -9783,7 +9783,7 @@
     "name": "Pashmina Evening Wrap",
     "category": "Scarfs - Men",
     "description": "A premium variety garment from our signature Scarfs - Men collection, specifically curated under the variant title 'Pashmina Evening Wrap'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-men-bordeaux.jpg",
+    "image_url": "/collections/scarfs-men.jpg",
     "customization_matrix": {
       "base_price": 290,
       "colors": [
@@ -9862,7 +9862,7 @@
     "name": "Brushed Cashmere Plaid",
     "category": "Scarfs - Men",
     "description": "A premium variety garment from our signature Scarfs - Men collection, specifically curated under the variant title 'Brushed Cashmere Plaid'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-men-bordeaux.jpg",
+    "image_url": "/collections/scarfs-men.jpg",
     "customization_matrix": {
       "base_price": 260,
       "colors": [
@@ -9941,7 +9941,7 @@
     "name": "Modal Summer Pattern",
     "category": "Scarfs - Men",
     "description": "A premium variety garment from our signature Scarfs - Men collection, specifically curated under the variant title 'Modal Summer Pattern'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-men-bordeaux.jpg",
+    "image_url": "/collections/scarfs-men.jpg",
     "customization_matrix": {
       "base_price": 420,
       "colors": [
@@ -10336,7 +10336,7 @@
     "name": "Cable Woven Neckwarmer",
     "category": "Scarfs - Men",
     "description": "A premium variety garment from our signature Scarfs - Men collection, specifically curated under the variant title 'Cable Woven Neckwarmer'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-men-bordeaux.jpg",
+    "image_url": "/collections/scarfs-men.jpg",
     "customization_matrix": {
       "base_price": 270,
       "colors": [
@@ -10415,7 +10415,7 @@
     "name": "Linen Ombré Stole",
     "category": "Scarfs - Men",
     "description": "A premium variety garment from our signature Scarfs - Men collection, specifically curated under the variant title 'Linen Ombré Stole'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-men-bordeaux.jpg",
+    "image_url": "/collections/scarfs-men.jpg",
     "customization_matrix": {
       "base_price": 310,
       "colors": [
@@ -10494,7 +10494,7 @@
     "name": "Tuxedo Satin Muffler",
     "category": "Scarfs - Men",
     "description": "A premium variety garment from our signature Scarfs - Men collection, specifically curated under the variant title 'Tuxedo Satin Muffler'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-men-bordeaux.jpg",
+    "image_url": "/collections/scarfs-men.jpg",
     "customization_matrix": {
       "base_price": 460,
       "colors": [
@@ -10889,7 +10889,7 @@
     "name": "Camouflage Twill Scarf",
     "category": "Scarfs - Men",
     "description": "A premium variety garment from our signature Scarfs - Men collection, specifically curated under the variant title 'Camouflage Twill Scarf'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-men-bordeaux.jpg",
+    "image_url": "/collections/scarfs-men.jpg",
     "customization_matrix": {
       "base_price": 340,
       "colors": [
@@ -10968,7 +10968,7 @@
     "name": "Bordeaux Silk Reversible",
     "category": "Scarfs - Men",
     "description": "A premium variety garment from our signature Scarfs - Men collection, specifically curated under the variant title 'Bordeaux Silk Reversible'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-men-bordeaux.jpg",
+    "image_url": "/collections/scarfs-men.jpg",
     "customization_matrix": {
       "base_price": 290,
       "colors": [
@@ -11047,7 +11047,7 @@
     "name": "Monochrome Knit Scarf",
     "category": "Scarfs - Men",
     "description": "A premium variety garment from our signature Scarfs - Men collection, specifically curated under the variant title 'Monochrome Knit Scarf'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-men-bordeaux.jpg",
+    "image_url": "/collections/scarfs-men.jpg",
     "customization_matrix": {
       "base_price": 260,
       "colors": [
@@ -11364,7 +11364,7 @@
     "name": "Mulberry Silk Hair Wrap",
     "category": "Scarfs - Women",
     "description": "A premium variety garment from our signature Scarfs - Women collection, specifically curated under the variant title 'Mulberry Silk Hair Wrap'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-women-sage.jpg",
+    "image_url": "/collections/scarfs-women.jpg",
     "customization_matrix": {
       "base_price": 410,
       "colors": [
@@ -11684,7 +11684,7 @@
     "name": "Metallic Evening Wrap",
     "category": "Scarfs - Women",
     "description": "A premium variety garment from our signature Scarfs - Women collection, specifically curated under the variant title 'Metallic Evening Wrap'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-women-sage.jpg",
+    "image_url": "/collections/scarfs-women.jpg",
     "customization_matrix": {
       "base_price": 390,
       "colors": [
@@ -11764,7 +11764,7 @@
     "name": "Bohemian Tassel Scarf",
     "category": "Scarfs - Women",
     "description": "A premium variety garment from our signature Scarfs - Women collection, specifically curated under the variant title 'Bohemian Tassel Scarf'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-women-sage.jpg",
+    "image_url": "/collections/scarfs-women.jpg",
     "customization_matrix": {
       "base_price": 260,
       "colors": [
@@ -11924,7 +11924,7 @@
     "name": "Ombré Merino Wrap",
     "category": "Scarfs - Women",
     "description": "A premium variety garment from our signature Scarfs - Women collection, specifically curated under the variant title 'Ombré Merino Wrap'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-women-sage.jpg",
+    "image_url": "/collections/scarfs-women.jpg",
     "customization_matrix": {
       "base_price": 480,
       "colors": [
@@ -12244,7 +12244,7 @@
     "name": "Artisan Hand-Painted Silk",
     "category": "Scarfs - Women",
     "description": "A premium variety garment from our signature Scarfs - Women collection, specifically curated under the variant title 'Artisan Hand-Painted Silk'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-women-sage.jpg",
+    "image_url": "/collections/scarfs-women.jpg",
     "customization_matrix": {
       "base_price": 270,
       "colors": [
@@ -12324,7 +12324,7 @@
     "name": "Georgette Daytime Stole",
     "category": "Scarfs - Women",
     "description": "A premium variety garment from our signature Scarfs - Women collection, specifically curated under the variant title 'Georgette Daytime Stole'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-women-sage.jpg",
+    "image_url": "/collections/scarfs-women.jpg",
     "customization_matrix": {
       "base_price": 440,
       "colors": [
@@ -12484,7 +12484,7 @@
     "name": "Ivory Bridal Wrap",
     "category": "Scarfs - Women",
     "description": "A premium variety garment from our signature Scarfs - Women collection, specifically curated under the variant title 'Ivory Bridal Wrap'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-women-sage.jpg",
+    "image_url": "/collections/scarfs-women.jpg",
     "customization_matrix": {
       "base_price": 360,
       "colors": [
@@ -12804,7 +12804,7 @@
     "name": "Gilded Border Evening Scarf",
     "category": "Scarfs - Women",
     "description": "A premium variety garment from our signature Scarfs - Women collection, specifically curated under the variant title 'Gilded Border Evening Scarf'. Designed for individuals who appreciate unparalleled craftsmanship, premium drape structural flow, and custom comfort fits.",
-    "image_url": "/collections/scarfs-women-sage.jpg",
+    "image_url": "/collections/scarfs-women.jpg",
     "customization_matrix": {
       "base_price": 290,
       "colors": [

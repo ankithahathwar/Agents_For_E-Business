@@ -406,7 +406,7 @@ def build_catalog():
 
         colors = COLOR_POOLS.get(cat, COLOR_POOLS["Gowns"])
         rot_colors = [colors[(idx + j) % len(colors)] for j in range(min(6, len(colors)))]
-        card_img = orig.get("image_url") or rot_colors[0].get("image", CATEGORY_IMAGES.get(cat, "/collections/gowns.jpg"))
+        card_img = orig.get("image_url") or CATEGORY_IMAGES.get(cat, "/collections/gowns.jpg")
 
         if cat == "Bespoke Fabrics":
             ppm = orig_matrix.get("price_per_meter") or (95 + (idx % 7) * 20)
